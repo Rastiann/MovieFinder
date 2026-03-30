@@ -1,9 +1,6 @@
-package dev.mobile.tpsae.ui
+package dev.mobile.tpsae.ui.search
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,32 +18,71 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.mobile.tpsae.activity.ListMoviesActivity
 
 // ── Palette Letterboxd-like ──────────────────────────────────────────────────
-private val BgDeep      = Color(0xFF0D1117)
-private val BgCard      = Color(0xFF161B22)
-private val BgInput     = Color(0xFF1C2333)
+private val BgDeep = Color(0xFF0D1117)
+private val BgCard = Color(0xFF161B22)
+private val BgInput = Color(0xFF1C2333)
 private val AccentGreen = Color(0xFF00C030)
-private val AccentRed   = Color(0xFFE53935)
+private val AccentRed = Color(0xFFE53935)
 private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted   = Color(0xFF8B949E)
-private val Border      = Color(0xFF30363D)
+private val TextMuted = Color(0xFF8B949E)
+private val Border = Color(0xFF30363D)
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(modifier : Modifier) {
-    var title    by remember { mutableStateOf("") }
-    var studio   by remember { mutableStateOf("") }
-    var director by remember { mutableStateOf("") }
-    var actor    by remember { mutableStateOf("") }
-    var year     by remember { mutableStateOf("") }
-    var genre    by remember { mutableStateOf("") }
-    var genreExpanded by remember { mutableStateOf(false) }
+fun SearchScreen(
+    modifier: Modifier,
+    searchViewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
+) {
+
+    val context = LocalContext.current
+
+    val title by searchViewModel.title.collectAsStateWithLifecycle()
+    val studio by searchViewModel.studio.collectAsStateWithLifecycle()
+    val director by searchViewModel.director.collectAsStateWithLifecycle()
+    val actor by searchViewModel.actor.collectAsStateWithLifecycle()
+    val year by searchViewModel.year.collectAsStateWithLifecycle()
+    val genre by searchViewModel.genre.collectAsStateWithLifecycle()
+    val genreExpanded by searchViewModel.genreExpanded.collectAsStateWithLifecycle()
+
+    val uiState by searchViewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(uiState) {
+        if (uiState is SearchState.SuccessMovies) {
+            val intent = Intent(context, ListMoviesActivity::class.java)
+            context.startActivity(intent)
+        }
+    }
+
+    if (uiState is SearchState.Error) {
+        val message = (uiState as SearchState.Error).message
+
+        AlertDialog(
+            onDismissRequest = { },
+            confirmButton = {
+                TextButton(onClick = {
+                    searchViewModel.clearError()
+                }) {
+                    Text("OK")
+                }
+            },
+            title = {
+                Text("Erreur")
+            },
+            text = {
+                Text(message)
+            }
+        )
+    }
 
     val allGenres = listOf(
         "Action", "Adventure", "Animation", "Comedy", "Crime",
@@ -57,6 +93,7 @@ fun SearchScreen(modifier : Modifier) {
         if (genre.isBlank()) allGenres
         else allGenres.filter { it.contains(genre, ignoreCase = true) }
     }
+
 
     Box(
         modifier = Modifier
@@ -100,35 +137,37 @@ fun SearchScreen(modifier : Modifier) {
             // ── Titre ────────────────────────────────────────────────────────
             CineField(
                 value = title,
-                onValueChange = { title = it },
+                onValueChange = { searchViewModel.title.value = it },
                 label = "Titre du film",
                 icon = Icons.Default.Search
             )
 
             CineField(
                 value = studio,
-                onValueChange = { studio = it },
+                onValueChange = { searchViewModel.studio.value = it },
                 label = "Studio / Producteur",
                 icon = Icons.Default.Home  // était Business
             )
 
             CineField(
                 value = director,
-                onValueChange = { director = it },
+                onValueChange = { searchViewModel.director.value = it },
                 label = "Réalisateur",
                 icon = Icons.Default.PlayArrow  // était Videocam
             )
 
             CineField(
                 value = actor,
-                onValueChange = { actor = it },
+                onValueChange = { searchViewModel.actor.value = it },
                 label = "Acteur / Actrice",
                 icon = Icons.Default.Person  // déjà ok
             )
 
             CineField(
-                value = year,
-                onValueChange = { year = it },
+                value = year.toString(),
+                onValueChange = {
+                    searchViewModel.year.value = it.toIntOrNull() ?: searchViewModel.year.value
+                },
                 label = "Année de sortie  (ex: 2023)",
                 icon = Icons.Default.DateRange  // était CalendarToday
             )
@@ -145,7 +184,7 @@ fun SearchScreen(modifier : Modifier) {
                             color = if (genreExpanded) AccentGreen else Border,
                             shape = RoundedCornerShape(12.dp)
                         )
-                        .clickable { genreExpanded = !genreExpanded }
+                        .clickable { searchViewModel.genreExpanded.value = !genreExpanded }
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -161,8 +200,8 @@ fun SearchScreen(modifier : Modifier) {
                         OutlinedTextField(
                             value = genre,
                             onValueChange = {
-                                genre = it
-                                genreExpanded = true
+                                searchViewModel.genre.value = it
+                                searchViewModel.genreExpanded.value = true
                             },
                             placeholder = {
                                 Text("Genre", color = TextMuted, fontSize = 14.sp)
@@ -193,15 +232,19 @@ fun SearchScreen(modifier : Modifier) {
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
                             .background(BgCard)
-                            .border(1.dp, Border, RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
+                            .border(
+                                1.dp,
+                                Border,
+                                RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                            )
                     ) {
                         filteredGenres.take(6).forEach { g ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
-                                        genre = g
-                                        genreExpanded = false
+                                        searchViewModel.genre.value = g
+                                        searchViewModel.genreExpanded.value = false
                                     }
                                     .padding(horizontal = 20.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -226,7 +269,9 @@ fun SearchScreen(modifier : Modifier) {
 
             // ── Bouton Rechercher ────────────────────────────────────────────
             Button(
-                onClick = { /* lancer ResultsActivity */ },
+                onClick = {
+                    searchViewModel.getSearch()
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -247,11 +292,22 @@ fun SearchScreen(modifier : Modifier) {
             // ── Reset ────────────────────────────────────────────────────────
             TextButton(
                 onClick = {
-                    title = ""; studio = ""; director = ""; actor = ""; year = ""; genre = ""
+                    searchViewModel.reset()
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Text("Réinitialiser les filtres", color = TextMuted, fontSize = 12.sp)
+            }
+        }
+
+        if (uiState is SearchState.Loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = AccentGreen)
             }
         }
     }

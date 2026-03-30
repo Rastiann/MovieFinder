@@ -1,4 +1,4 @@
-package dev.mobile.tpsae
+package dev.mobile.tpsae.activity
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,18 +11,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import dev.mobile.tpsae.ui.MovieScreen
-import dev.mobile.tpsae.ui.SearchScreen
+import dev.mobile.tpsae.ui.search.SearchScreen
 import dev.mobile.tpsae.ui.theme.TpSaeTheme
 
-class MovieActivity : ComponentActivity() {
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             TpSaeTheme {
-                MovieScreen()
+                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    SearchScreen(
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Text(
+        text = "Hello $name!",
+        modifier = modifier
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    TpSaeTheme {
+        Greeting("Android")
     }
 }

@@ -19,7 +19,7 @@ class DetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val personToEdit : Person? = intent.getParcelableExtra(EXTRA_PERSON, Person::class.java)
+        val personToEdit: Person? = intent.getParcelableExtra(EXTRA_PERSON, Person::class.java)
 
         setContent {
             Tp3PersonTheme {

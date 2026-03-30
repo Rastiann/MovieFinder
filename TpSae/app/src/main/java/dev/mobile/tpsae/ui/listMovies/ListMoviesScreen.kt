@@ -1,5 +1,6 @@
-package dev.mobile.tpsae.ui
+package dev.mobile.tpsae.ui.listMovies
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,52 +13,50 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.mobile.tpsae.activity.MovieActivity
+import dev.mobile.tpsae.data.model.MovieItem
+import dev.mobile.tpsae.data.model.MoviesData
+import dev.mobile.tpsae.ui.search.SearchViewModel
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
 
 // ── Palette ──────────────────────────────────────────────────────────────────
-private val BgDeep      = Color(0xFF0D1117)
-private val BgCard      = Color(0xFF161B22)
+private val BgDeep = Color(0xFF0D1117)
+private val BgCard = Color(0xFF161B22)
 private val AccentGreen = Color(0xFF00C030)
 private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted   = Color(0xFF8B949E)
-private val Border      = Color(0xFF30363D)
-private val StarYellow  = Color(0xFFFFC107)
+private val TextMuted = Color(0xFF8B949E)
+private val Border = Color(0xFF30363D)
+private val StarYellow = Color(0xFFFFC107)
 
 // ── Données fictives pour prévisualiser le design ────────────────────────────
-data class MovieItem(
-    val id: Int,
-    val title: String,
-    val year: String,
-    val rating: Float,
-    val posterPlaceholder: Color
-)
 
-private val fakeMovies = listOf(
-    MovieItem(1,  "Dune: Part Two",          "2024", 8.2f, Color(0xFF2A4A6B)),
-    MovieItem(2,  "Oppenheimer",             "2023", 8.5f, Color(0xFF5C3A1E)),
-    MovieItem(3,  "Past Lives",              "2023", 7.9f, Color(0xFF1E3A5C)),
-    MovieItem(4,  "Poor Things",             "2023", 8.0f, Color(0xFF4A1E5C)),
-    MovieItem(5,  "The Zone of Interest",    "2023", 7.4f, Color(0xFF1E4A2A)),
-    MovieItem(6,  "Anatomy of a Fall",       "2023", 7.7f, Color(0xFF5C4A1E)),
-    MovieItem(7,  "Killers of the Flower Moon","2023",7.6f,Color(0xFF5C1E1E)),
-    MovieItem(8,  "Alien: Romulus",          "2024", 7.2f, Color(0xFF1A3A1A)),
-    MovieItem(9,  "Inside Out 2",            "2024", 7.8f, Color(0xFF1E4A5C)),
-    MovieItem(10, "Furiosa",                 "2024", 7.3f, Color(0xFF5C3A1E)),
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ListMovieScreen(modifier: Modifier) {
+fun ListMovieScreen(
+    modifier: Modifier,
+    close: () -> Unit,
+    viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
     var sortExpanded by remember { mutableStateOf(false) }
-    var sortLabel    by remember { mutableStateOf("Popularité") }
+    var sortLabel by remember { mutableStateOf("Popularité") }
+    val context = LocalContext.current
+
 
     Scaffold(
         containerColor = BgDeep,
@@ -77,7 +76,7 @@ fun ListMovieScreen(modifier: Modifier) {
                         tint = AccentGreen,
                         modifier = Modifier
                             .size(18.dp)
-                            .clickable { /* finish() */ }
+                            .clickable { close() }
                     )
                     Spacer(Modifier.width(8.dp))
                     Text("Recherche", color = AccentGreen, fontSize = 12.sp)
@@ -96,7 +95,7 @@ fun ListMovieScreen(modifier: Modifier) {
                             color = TextPrimary
                         )
                         Text(
-                            "${fakeMovies.size} films trouvés",
+                            "${MoviesData.movies.size} films trouvés",
                             fontSize = 12.sp,
                             color = TextMuted
                         )
@@ -154,8 +153,12 @@ fun ListMovieScreen(modifier: Modifier) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(fakeMovies) { movie ->
-                MovieCard(movie = movie, onClick = { /* startActivity DetailActivity */ })
+            items(MoviesData.movies) { movie ->
+                MovieCard(movie = movie, onClick = {
+                    val editIntent = Intent(context, MovieActivity::class.java)
+                    editIntent.putExtra(MovieActivity.EXTRA_MOVIE, Json.encodeToString(movie))
+                    context.startActivity(editIntent)
+                })
             }
         }
     }
@@ -175,19 +178,13 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .background(movie.posterPlaceholder)
         ) {
-            // Overlay gradient bas
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(0.35f)
                     .align(Alignment.BottomCenter)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xCC000000))
-                        )
-                    )
             )
             // Badge note
             Row(
@@ -207,7 +204,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    "%.1f".format(movie.rating),
+                    "%.1f".format(movie.voteAverage),
                     color = TextPrimary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
@@ -237,7 +234,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = movie.year,
+                text = movie.releaseDate,
                 color = TextMuted,
                 fontSize = 11.sp
             )

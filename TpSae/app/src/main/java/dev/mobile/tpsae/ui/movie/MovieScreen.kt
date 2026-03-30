@@ -1,9 +1,5 @@
-package dev.mobile.tpsae.ui
+package dev.mobile.tpsae.ui.movie
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,35 +25,36 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.mobile.tpsae.data.model.MovieItem
 
 // ── Palette ──────────────────────────────────────────────────────────────────
-private val BgDeep      = Color(0xFF0D1117)
-private val BgCard      = Color(0xFF161B22)
+private val BgDeep = Color(0xFF0D1117)
+private val BgCard = Color(0xFF161B22)
 private val AccentGreen = Color(0xFF00C030)
-private val AccentRed   = Color(0xFFE53935)
+private val AccentRed = Color(0xFFE53935)
 private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted   = Color(0xFF8B949E)
-private val Border      = Color(0xFF30363D)
-private val StarYellow  = Color(0xFFFFC107)
+private val TextMuted = Color(0xFF8B949E)
+private val Border = Color(0xFF30363D)
+private val StarYellow = Color(0xFFFFC107)
 
 // ── Données fictives (en attendant l'API) ────────────────────────────────────
 data class CrewMember(val name: String, val role: String, val avatarColor: Color)
 data class CastMember(val name: String, val character: String, val avatarColor: Color)
 
 private val fakeDirectors = listOf(
-    CrewMember("Denis Villeneuve", "Réalisateur",    Color(0xFF2A4A6B)),
-    CrewMember("Greig Fraser",     "Dir. Photo",     Color(0xFF4A2A6B)),
+    CrewMember("Denis Villeneuve", "Réalisateur", Color(0xFF2A4A6B)),
+    CrewMember("Greig Fraser", "Dir. Photo", Color(0xFF4A2A6B)),
 )
 private val fakeCast = listOf(
-    CastMember("Timothée Chalamet", "Paul Atreides",  Color(0xFF2A5C3A)),
-    CastMember("Zendaya",           "Chani",           Color(0xFF5C3A2A)),
-    CastMember("Rebecca Ferguson",  "Lady Jessica",    Color(0xFF2A3A5C)),
-    CastMember("Josh Brolin",       "Gurney Halleck",  Color(0xFF5C2A2A)),
-    CastMember("Austin Butler",     "Feyd-Rautha",     Color(0xFF4A2A5C)),
+    CastMember("Timothée Chalamet", "Paul Atreides", Color(0xFF2A5C3A)),
+    CastMember("Zendaya", "Chani", Color(0xFF5C3A2A)),
+    CastMember("Rebecca Ferguson", "Lady Jessica", Color(0xFF2A3A5C)),
+    CastMember("Josh Brolin", "Gurney Halleck", Color(0xFF5C2A2A)),
+    CastMember("Austin Butler", "Feyd-Rautha", Color(0xFF4A2A5C)),
 )
 
 @Composable
-fun MovieScreen() {
+fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -83,6 +80,7 @@ fun MovieScreen() {
                     modifier = Modifier
                         .size(120.dp)
                         .align(Alignment.Center)
+
                 )
 
                 // Gradient overlay bas
@@ -106,7 +104,7 @@ fun MovieScreen() {
                         .size(36.dp)
                         .clip(CircleShape)
                         .background(Color(0x99000000))
-                        .clickable { /* finish() */ },
+                        .clickable { close() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -151,7 +149,7 @@ fun MovieScreen() {
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Dune: Part Two",
+                            text = movie!!.title,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = TextPrimary,
@@ -163,7 +161,7 @@ fun MovieScreen() {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("2024", color = TextMuted, fontSize = 13.sp)
+                            Text(movie!!.releaseDate, color = TextMuted, fontSize = 13.sp)
                             Box(
                                 modifier = Modifier
                                     .size(4.dp)
@@ -177,7 +175,12 @@ fun MovieScreen() {
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(Modifier.width(3.dp))
-                                Text("8.2", color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text(
+                                    movie!!.voteAverage.toString(),
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
                                 Text("/10", color = TextMuted, fontSize = 11.sp)
                             }
                         }
@@ -203,7 +206,7 @@ fun MovieScreen() {
 
                 // ── Slogan ───────────────────────────────────────────────────
                 Text(
-                    text = "« Long live the fighters. »",
+                    text = movie!!.title,
                     fontSize = 15.sp,
                     fontStyle = FontStyle.Italic,
                     color = AccentGreen,
@@ -219,7 +222,7 @@ fun MovieScreen() {
                 SectionTitle("Synopsis")
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Paul Atreides s'unit à Chani et aux Fremen pour mener la guerre sainte contre les conspirateurs qui ont détruit sa famille. Confronté au choix entre l'amour de sa vie et le destin de l'univers connu, il s'efforce d'éviter un avenir apocalyptique qu'il est seul à pouvoir prévoir.",
+                    text = movie!!.voteAverage.toString(),
                     color = TextMuted,
                     fontSize = 14.sp,
                     lineHeight = 22.sp
@@ -256,7 +259,12 @@ fun MovieScreen() {
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
-                            Text(crew.name, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                crew.name,
+                                color = TextPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium
+                            )
                         }
                         Text(crew.role, color = TextMuted, fontSize = 12.sp)
                     }
