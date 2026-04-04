@@ -161,7 +161,7 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(movie!!.releaseDate, color = TextMuted, fontSize = 13.sp)
+                            Text(movie.releaseDate ?: "Date inconnue", color = TextMuted, fontSize = 13.sp)
                             Box(
                                 modifier = Modifier
                                     .size(4.dp)
@@ -176,7 +176,7 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                                 )
                                 Spacer(Modifier.width(3.dp))
                                 Text(
-                                    movie!!.voteAverage.toString(),
+                                    movie.voteAverage.toString(),
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
@@ -222,7 +222,7 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                 SectionTitle("Synopsis")
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = movie!!.voteAverage.toString(),
+                    text = movie.voteAverage.toString(),
                     color = TextMuted,
                     fontSize = 14.sp,
                     lineHeight = 22.sp

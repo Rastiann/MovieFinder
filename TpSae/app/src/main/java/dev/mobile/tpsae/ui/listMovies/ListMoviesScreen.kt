@@ -13,11 +13,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -25,12 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import dev.mobile.tpsae.activity.MovieActivity
 import dev.mobile.tpsae.data.model.MovieItem
-import dev.mobile.tpsae.data.model.MoviesData
-import dev.mobile.tpsae.ui.search.SearchViewModel
-import kotlinx.serialization.json.Json
+import dev.mobile.tpsae.data.model.Search
+import dev.mobile.tpsae.ui.SearchState
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 private val BgDeep = Color(0xFF0D1117)
@@ -41,22 +42,39 @@ private val TextMuted = Color(0xFF8B949E)
 private val Border = Color(0xFF30363D)
 private val StarYellow = Color(0xFFFFC107)
 
-// ── Données fictives pour prévisualiser le design ────────────────────────────
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListMovieScreen(
+    search: Search?,
     modifier: Modifier,
     close: () -> Unit,
-    viewModel: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
+    listMoviesViewModel: ListMoviesViewModel = viewModel(factory = ListMoviesViewModel.Factory)
 ) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    var sortExpanded by remember { mutableStateOf(false) }
-    var sortLabel by remember { mutableStateOf("Popularité") }
+    val uiState by listMoviesViewModel.uiState.collectAsStateWithLifecycle()
+    val sortExpanded by listMoviesViewModel.sortExpanded.collectAsStateWithLifecycle()
+    val sortLabel by listMoviesViewModel.sortLabel.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // On lance la recherche une seule fois au chargement
+    LaunchedEffect(search) {
+        if (search != null) {
+            listMoviesViewModel.getSearch(search)
+        }
+    }
+
+    if (uiState is SearchState.Error) {
+        val message = (uiState as SearchState.Error).message
+        AlertDialog(
+            onDismissRequest = { },
+            confirmButton = {
+                TextButton(onClick = { close() }) {
+                    Text("OK")
+                }
+            },
+            title = { Text("Erreur") },
+            text = { Text(message) }
+        )
+    }
 
     Scaffold(
         containerColor = BgDeep,
@@ -68,7 +86,6 @@ fun ListMovieScreen(
                     .padding(horizontal = 20.dp)
                     .padding(top = 56.dp, bottom = 12.dp)
             ) {
-                // breadcrumb
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Default.ArrowBack,
@@ -94,20 +111,22 @@ fun ListMovieScreen(
                             fontWeight = FontWeight.ExtraBold,
                             color = TextPrimary
                         )
-                        Text(
-                            "${MoviesData.movies.size} films trouvés",
-                            fontSize = 12.sp,
-                            color = TextMuted
-                        )
+                        if (uiState is SearchState.Success) {
+                            val count = (uiState as SearchState.Success<List<MovieItem>>).data.size
+                            Text(
+                                "$count films trouvés",
+                                fontSize = 12.sp,
+                                color = TextMuted
+                            )
+                        }
                     }
-                    // Sort dropdown
                     Box {
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(BgCard)
                                 .border(1.dp, Border, RoundedCornerShape(8.dp))
-                                .clickable { sortExpanded = true }
+                                .clickable { listMoviesViewModel.sortExpanded.value = true }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -128,13 +147,16 @@ fun ListMovieScreen(
                         }
                         DropdownMenu(
                             expanded = sortExpanded,
-                            onDismissRequest = { sortExpanded = false },
+                            onDismissRequest = { listMoviesViewModel.sortExpanded.value = false },
                             containerColor = BgCard
                         ) {
                             listOf("Popularité", "Note", "Date", "Titre").forEach { opt ->
                                 DropdownMenuItem(
                                     text = { Text(opt, color = TextPrimary, fontSize = 13.sp) },
-                                    onClick = { sortLabel = opt; sortExpanded = false }
+                                    onClick = {
+                                        listMoviesViewModel.sortLabel.value = opt
+                                        listMoviesViewModel.sortExpanded.value = false
+                                    }
                                 )
                             }
                         }
@@ -143,22 +165,43 @@ fun ListMovieScreen(
             }
         }
     ) { padding ->
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(
-                start = 16.dp, end = 16.dp,
-                top = padding.calculateTopPadding() + 8.dp,
-                bottom = 24.dp
-            ),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(MoviesData.movies) { movie ->
-                MovieCard(movie = movie, onClick = {
-                    val editIntent = Intent(context, MovieActivity::class.java)
-                    editIntent.putExtra(MovieActivity.EXTRA_MOVIE, Json.encodeToString(movie))
-                    context.startActivity(editIntent)
-                })
+        Box(modifier = Modifier.padding(padding)) {
+            if (uiState is SearchState.Success) {
+                val movies = (uiState as SearchState.Success<List<MovieItem>>).data
+                if (movies.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Aucun film trouvé", color = TextMuted)
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        contentPadding = PaddingValues(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(movies) { movie ->
+                            MovieCard(movie = movie, onClick = {
+                                val intent = Intent(context, MovieActivity::class.java)
+                                intent.putExtra(
+                                    MovieActivity.EXTRA_MOVIE,
+                                    Json.encodeToString(movie)
+                                )
+                                context.startActivity(intent)
+                            })
+                        }
+                    }
+                }
+            }
+
+            if (uiState is SearchState.Loading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = AccentGreen)
+                }
             }
         }
     }
@@ -173,19 +216,19 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             .border(1.dp, Border, RoundedCornerShape(10.dp))
             .clickable { onClick() }
     ) {
-        // Affiche (placeholder coloré — remplacer par AsyncImage coil)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
+                .background(Color.DarkGray) // Placeholder color
         ) {
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.35f)
-                    .align(Alignment.BottomCenter)
+            AsyncImage(
+                model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
+                contentDescription = movie.title,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
             )
+
             // Badge note
             Row(
                 modifier = Modifier
@@ -210,18 +253,8 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
             }
-            // Icône play (placeholder image)
-            Icon(
-                Icons.Default.PlayArrow,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.2f),
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.Center)
-            )
         }
 
-        // Infos
         Column(modifier = Modifier.padding(10.dp)) {
             Text(
                 text = movie.title,
@@ -234,7 +267,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = movie.releaseDate,
+                text = movie.releaseDate ?: "Date inconnue",
                 color = TextMuted,
                 fontSize = 11.sp
             )
