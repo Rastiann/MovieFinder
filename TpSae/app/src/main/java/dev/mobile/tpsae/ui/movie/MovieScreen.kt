@@ -1,5 +1,6 @@
 package dev.mobile.tpsae.ui.movie
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,47 +15,98 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.mobile.tpsae.data.model.MovieItem
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
+import dev.mobile.tpsae.data.model.CastMember
+import dev.mobile.tpsae.data.model.MovieFullDetails
+import dev.mobile.tpsae.ui.SearchState
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 private val BgDeep = Color(0xFF0D1117)
 private val BgCard = Color(0xFF161B22)
 private val AccentGreen = Color(0xFF00C030)
-private val AccentRed = Color(0xFFE53935)
 private val TextPrimary = Color(0xFFF0F6FC)
 private val TextMuted = Color(0xFF8B949E)
 private val Border = Color(0xFF30363D)
 private val StarYellow = Color(0xFFFFC107)
 
-// ── Données fictives (en attendant l'API) ────────────────────────────────────
-data class CrewMember(val name: String, val role: String, val avatarColor: Color)
-data class CastMember(val name: String, val character: String, val avatarColor: Color)
+@Composable
+fun Modifier.shimmerEffect(): Modifier {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer"
+    )
 
-private val fakeDirectors = listOf(
-    CrewMember("Denis Villeneuve", "Réalisateur", Color(0xFF2A4A6B)),
-    CrewMember("Greig Fraser", "Dir. Photo", Color(0xFF4A2A6B)),
-)
-private val fakeCast = listOf(
-    CastMember("Timothée Chalamet", "Paul Atreides", Color(0xFF2A5C3A)),
-    CastMember("Zendaya", "Chani", Color(0xFF5C3A2A)),
-    CastMember("Rebecca Ferguson", "Lady Jessica", Color(0xFF2A3A5C)),
-    CastMember("Josh Brolin", "Gurney Halleck", Color(0xFF5C2A2A)),
-    CastMember("Austin Butler", "Feyd-Rautha", Color(0xFF4A2A5C)),
-)
+    val shimmerColors = listOf(
+        Color.Gray.copy(alpha = 0.3f),
+        Color.Gray.copy(alpha = 0.1f),
+        Color.Gray.copy(alpha = 0.3f),
+    )
+
+    return this.background(
+        brush = Brush.linearGradient(
+            colors = shimmerColors,
+            start = Offset.Zero,
+            end = Offset(x = translateAnim, y = translateAnim)
+        )
+    )
+}
 
 @Composable
-fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
+fun MovieScreen(
+    close: () -> Unit,
+    movieId: Int?,
+    movieViewModel: MovieViewModel = viewModel(factory = MovieViewModel.Factory)
+) {
+    val uiState by movieViewModel.uiState.collectAsStateWithLifecycle()
+    val fullDetails = if (uiState is SearchState.Success) (uiState as SearchState.Success<MovieFullDetails>).data else null
+    val movie = fullDetails?.details
+    val credits = fullDetails?.credits
+    val isLoading = uiState is SearchState.Loading
+
+    LaunchedEffect(movieId) {
+        if (movieId != null) {
+            movieViewModel.get(movieId)
+        }
+    }
+
+    if (uiState is SearchState.Error) {
+        val message = (uiState as SearchState.Error).message
+        AlertDialog(
+            onDismissRequest = { },
+            confirmButton = {
+                TextButton(onClick = { close() }) {
+                    Text("OK")
+                }
+            },
+            title = { Text("Erreur") },
+            text = { Text(message) }
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -65,25 +117,23 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // ── Hero : affiche pleine largeur ────────────────────────────────
+            // ── Hero ─────────────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(380.dp)
-                    .background(Color(0xFF1A2A4A))  // remplacer par backdrop coil
             ) {
-                // Icône placeholder
-                Icon(
-                    Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.08f),
-                    modifier = Modifier
-                        .size(120.dp)
-                        .align(Alignment.Center)
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxSize().shimmerEffect())
+                } else {
+                    AsyncImage(
+                        model = "https://image.tmdb.org/t/p/original${movie?.backdropPath}",
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
 
-                )
-
-                // Gradient overlay bas
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -96,7 +146,6 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                         )
                 )
 
-                // Bouton retour
                 Box(
                     modifier = Modifier
                         .padding(top = 52.dp, start = 20.dp)
@@ -123,79 +172,84 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
                     .padding(horizontal = 20.dp)
                     .offset(y = (-40).dp)
             ) {
-                // Affiche miniature + titre côte à côte
+                // Header (Poster + Titre)
                 Row(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Affiche (poster thumbnail) — remplacer par AsyncImage
                     Box(
                         modifier = Modifier
                             .width(90.dp)
                             .height(135.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF2A4A6B))
-                            .border(2.dp, AccentGreen, RoundedCornerShape(8.dp))
+                            .background(BgCard)
+                            .border(2.dp, if (isLoading) Border else AccentGreen, RoundedCornerShape(8.dp))
                     ) {
-                        Icon(
-                            Icons.Default.Star,
-                            contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.2f),
-                            modifier = Modifier
-                                .size(32.dp)
-                                .align(Alignment.Center)
-                        )
+                        if (isLoading) {
+                            Box(modifier = Modifier.fillMaxSize().shimmerEffect())
+                        } else {
+                            AsyncImage(
+                                model = "https://image.tmdb.org/t/p/w500${movie?.posterPath}",
+                                contentDescription = null,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        }
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = movie!!.title,
-                            fontSize = 22.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary,
-                            lineHeight = 26.sp
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        // Année + note
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(movie.releaseDate ?: "Date inconnue", color = TextMuted, fontSize = 13.sp)
-                            Box(
-                                modifier = Modifier
-                                    .size(4.dp)
-                                    .background(Border, CircleShape)
+                        if (isLoading) {
+                            Box(modifier = Modifier.fillMaxWidth(0.8f).height(24.dp).shimmerEffect())
+                            Spacer(Modifier.height(10.dp))
+                            Box(modifier = Modifier.fillMaxWidth(0.4f).height(16.dp).shimmerEffect())
+                        } else {
+                            Text(
+                                text = movie?.title ?: "",
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = TextPrimary,
+                                lineHeight = 26.sp
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Default.Star,
-                                    contentDescription = null,
-                                    tint = StarYellow,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(Modifier.width(3.dp))
+                            Spacer(Modifier.height(6.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
                                 Text(
-                                    movie.voteAverage.toString(),
-                                    color = TextPrimary,
-                                    fontWeight = FontWeight.Bold,
+                                    movie?.releaseDate ?: "Inconnue",
+                                    color = TextMuted,
                                     fontSize = 13.sp
                                 )
-                                Text("/10", color = TextMuted, fontSize = 11.sp)
+                                Box(modifier = Modifier.size(4.dp).background(Border, CircleShape))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Star, null, tint = StarYellow, modifier = Modifier.size(14.dp))
+                                    Spacer(Modifier.width(3.dp))
+                                    Text(
+                                        "%.1f".format(movie?.voteAverage ?: 0f),
+                                        color = TextPrimary,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp
+                                    )
+                                }
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
-                        // Genres chips
+                        Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf("Sci-Fi", "Aventure").forEach { g ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
-                                        .background(BgCard)
-                                        .border(1.dp, Border, RoundedCornerShape(4.dp))
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Text(g, color = TextMuted, fontSize = 10.sp)
+                            if (isLoading) {
+                                repeat(2) {
+                                    Box(modifier = Modifier.size(50.dp, 18.dp).clip(RoundedCornerShape(4.dp)).shimmerEffect())
+                                }
+                            } else {
+                                movie?.genres?.take(3)?.forEach { genre ->
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(4.dp))
+                                            .background(BgCard)
+                                            .border(1.dp, Border, RoundedCornerShape(4.dp))
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    ) {
+                                        Text(genre.name, color = TextMuted, fontSize = 10.sp)
+                                    }
                                 }
                             }
                         }
@@ -204,88 +258,152 @@ fun MovieScreen(close: () -> Unit, movie: MovieItem?) {
 
                 Spacer(Modifier.height(24.dp))
 
-                // ── Slogan ───────────────────────────────────────────────────
-                Text(
-                    text = movie!!.title,
-                    fontSize = 15.sp,
-                    fontStyle = FontStyle.Italic,
-                    color = AccentGreen,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Slogan
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxWidth(0.6f).height(18.dp).align(Alignment.CenterHorizontally).shimmerEffect())
+                } else if (!movie?.tagline.isNullOrBlank()) {
+                    Text(
+                        text = movie?.tagline ?: "",
+                        fontSize = 15.sp,
+                        fontStyle = FontStyle.Italic,
+                        color = AccentGreen,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
                 Spacer(Modifier.height(20.dp))
                 HorizontalDivider(color = Border)
                 Spacer(Modifier.height(20.dp))
 
-                // ── Synopsis ─────────────────────────────────────────────────
+                // 1. Synopsis
                 SectionTitle("Synopsis")
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = movie.voteAverage.toString(),
-                    color = TextMuted,
-                    fontSize = 14.sp,
-                    lineHeight = 22.sp
-                )
+                if (isLoading) {
+                    repeat(3) {
+                        Box(modifier = Modifier.fillMaxWidth().height(14.dp).shimmerEffect())
+                        Spacer(Modifier.height(8.dp))
+                    }
+                } else {
+                    Text(
+                        text = movie?.overview ?: "",
+                        color = TextMuted,
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp
+                    )
+                }
 
                 Spacer(Modifier.height(24.dp))
                 HorizontalDivider(color = Border)
                 Spacer(Modifier.height(20.dp))
 
-                // ── Réalisateurs / Crew ──────────────────────────────────────
+                // 2. Casting (LazyRow avec CastCard)
+                SectionTitle("Têtes d'affiche")
+                Spacer(Modifier.height(12.dp))
+                if (isLoading) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        repeat(4) {
+                            Box(modifier = Modifier.size(85.dp, 150.dp).clip(RoundedCornerShape(8.dp)).shimmerEffect())
+                        }
+                    }
+                } else {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        contentPadding = PaddingValues(bottom = 8.dp)
+                    ) {
+                        items(credits?.cast?.take(5) ?: emptyList()) { cast ->
+                            CastCard(cast)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+                HorizontalDivider(color = Border)
+                Spacer(Modifier.height(20.dp))
+
+                // 3. Équipe principale (Vertical)
                 SectionTitle("Équipe principale")
                 Spacer(Modifier.height(12.dp))
-                fakeDirectors.forEach { crew ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isLoading) {
+                    repeat(3) {
+                        Box(modifier = Modifier.fillMaxWidth().height(40.dp).shimmerEffect())
+                        Spacer(Modifier.height(8.dp))
+                    }
+                } else {
+                    credits?.crew?.take(5)?.forEach { crew ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(AccentGreen.copy(alpha = 0.2f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        crew.name.firstOrNull()?.toString() ?: "?",
+                                        color = AccentGreen,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 14.sp
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Text(
+                                    crew.name,
+                                    color = TextPrimary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
+                            Text(crew.job, color = TextMuted, fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+                HorizontalDivider(color = Border)
+                Spacer(Modifier.height(20.dp))
+
+                // 4. Studios (À la fin)
+                SectionTitle("Studios")
+                Spacer(Modifier.height(12.dp))
+                if (isLoading) {
+                    repeat(2) {
+                        Box(modifier = Modifier.fillMaxWidth().height(40.dp).shimmerEffect())
+                        Spacer(Modifier.height(8.dp))
+                    }
+                } else {
+                    movie?.productionCompanies?.forEach { company ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(CircleShape)
-                                    .background(crew.avatarColor),
+                                    .background(Color.White),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
-                                    crew.name.first().toString(),
-                                    color = Color.White,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp
-                                )
+                                if (company.logoPath != null) {
+                                    AsyncImage(
+                                        model = "https://image.tmdb.org/t/p/w200${company.logoPath}",
+                                        contentDescription = null,
+                                        modifier = Modifier.padding(6.dp)
+                                    )
+                                } else {
+                                    Icon(Icons.Default.Home, null, tint = TextMuted, modifier = Modifier.size(18.dp))
+                                }
                             }
                             Spacer(Modifier.width(12.dp))
-                            Text(
-                                crew.name,
-                                color = TextPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Medium
-                            )
+                            Text(company.name, color = TextPrimary, fontSize = 14.sp)
                         }
-                        Text(crew.role, color = TextMuted, fontSize = 12.sp)
                     }
                 }
-
-                Spacer(Modifier.height(24.dp))
-                HorizontalDivider(color = Border)
-                Spacer(Modifier.height(20.dp))
-
-                // ── Casting ──────────────────────────────────────────────────
-                SectionTitle("Têtes d'affiche")
-                Spacer(Modifier.height(12.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(horizontal = 0.dp)
-                ) {
-                    items(fakeCast) { cast ->
-                        CastCard(cast)
-                    }
-                }
-
                 Spacer(Modifier.height(40.dp))
             }
         }
@@ -314,36 +432,53 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun CastCard(cast: CastMember) {
+    val placeholderColors = listOf(
+        Color(0xFFE57373), Color(0xFFF06292), Color(0xFFBA68C8), Color(0xFF9575CD),
+        Color(0xFF7986CB), Color(0xFF64B5F6), Color(0xFF4FC3F7), Color(0xFF4DD0E1),
+        Color(0xFF4DB6AC), Color(0xFF81C784), Color(0xFFAED581), Color(0xFFFFB74D)
+    )
+    val bgColor = remember(cast.name) {
+        placeholderColors[cast.name.length % placeholderColors.size]
+    }
+
     Column(
         modifier = Modifier
-            .width(80.dp)
+            .width(85.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(BgCard)
             .border(1.dp, Border, RoundedCornerShape(8.dp))
             .padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Avatar placeholder — remplacer par AsyncImage coil
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(80.dp)
-                .background(cast.avatarColor),
+                .height(110.dp)
+                .background(bgColor),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                cast.name.first().toString(),
-                color = Color.White,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 28.sp
-            )
+            if (cast.profilePath != null) {
+                AsyncImage(
+                    model = "https://image.tmdb.org/t/p/w200${cast.profilePath}",
+                    contentDescription = cast.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Text(
+                    cast.name.firstOrNull()?.toString() ?: "?",
+                    color = Color.White,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 32.sp
+                )
+            }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             cast.name,
             color = TextPrimary,
             fontSize = 10.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

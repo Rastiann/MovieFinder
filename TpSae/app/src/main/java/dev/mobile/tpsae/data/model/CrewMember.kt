@@ -6,5 +6,5 @@ import kotlinx.serialization.Serializable
 data class CrewMember(
     val name: String,
     val job: String,
-    @SerialName("profile_path") val profilePath: String
+    @SerialName("profile_path") val profilePath: String?
 )

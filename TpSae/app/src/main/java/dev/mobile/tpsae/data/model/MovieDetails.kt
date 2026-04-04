@@ -1,7 +1,9 @@
 package dev.mobile.tpsae.data.model
 
 import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class MovieDetails(
     @SerialName("backdrop_path") val backdropPath: String,
     @SerialName("poster_path") val posterPath: String,

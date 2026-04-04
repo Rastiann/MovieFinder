@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.mobile.tpsae.activity.MovieActivity.Companion.EXTRA_MOVIE
 import dev.mobile.tpsae.data.model.MovieItem
 import dev.mobile.tpsae.data.model.Search
 import dev.mobile.tpsae.ui.listMovies.ListMovieScreen

@@ -183,8 +183,8 @@ fun ListMovieScreen(
                             MovieCard(movie = movie, onClick = {
                                 val intent = Intent(context, MovieActivity::class.java)
                                 intent.putExtra(
-                                    MovieActivity.EXTRA_MOVIE,
-                                    Json.encodeToString(movie)
+                                    MovieActivity.EXTRA_MOVIE_ID,
+                                    Json.encodeToString(movie.id)
                                 )
                                 context.startActivity(intent)
                             })

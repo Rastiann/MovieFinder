@@ -1,6 +1,9 @@
 package dev.mobile.tpsae.data.api
 
+import dev.mobile.tpsae.data.model.MovieDetails
+import dev.mobile.tpsae.data.model.MovieFullDetails
 import dev.mobile.tpsae.data.model.Search
+import dev.mobile.tpsae.data.model.response.CreditResponse
 import dev.mobile.tpsae.data.model.response.MovieResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -71,6 +74,7 @@ class MyRepository(private val client: HttpClient) {
                 parameter("language", "fr-FR")
                 parameter("page", 1)
 
+
                 if (search.title.isNotBlank()) {
                     parameter("query", search.title)
                     if (search.year > 0) parameter("primary_release_year", search.year)
@@ -126,34 +130,48 @@ class MyRepository(private val client: HttpClient) {
         else -> null
     }
 
-    suspend fun getMovieDetails(movieId: Int): Resource<MovieResponse> {
+    suspend fun getMovieDetails(movieId: Int): Resource<MovieFullDetails> {
         return try {
-            val response = client.get(
+            val detailResponse = client.get(
                 "https://api.themoviedb.org/3/movie/${movieId}"
             ) {
                 parameter("api_key", apiKey2)
                 parameter("language", "fr-FR")
             }
-            if (response.status.value in 200..299) {
-                Resource.Success(response.body<MovieResponse>())
+
+            if (detailResponse.status.value in 200..299) {
+                val details = detailResponse.body<MovieDetails>()
+                
+                // On récupère aussi les crédits
+                val creditResource = getMovieCredits(movieId)
+                
+                if (creditResource is Resource.Success) {
+                    Resource.Success(MovieFullDetails(details, creditResource.data))
+                } else if (creditResource is Resource.Error) {
+                    Resource.Error(creditResource.exception)
+                } else {
+                    Resource.Error(Exception("Erreur lors de la récupération des crédits"))
+                }
             } else {
-                Resource.Error(Exception("Erreur HTTP: ${response.status.value}"))
+                Resource.Error(Exception("Erreur HTTP détails: ${detailResponse.status.value}"))
             }
         } catch (e: Exception) {
             Resource.Error(e)
         }
     }
 
-    suspend fun getMovieCredits(movieId: Int): Resource<MovieResponse> {
+    suspend fun getMovieCredits(movieId: Int): Resource<CreditResponse> {
         return try {
-            val response = client.get("https://api.themoviedb.org/3/movie/$movieId/credits") {
+            val response = client.get(
+                "https://api.themoviedb.org/3/movie/${movieId}/credits"
+            ) {
                 parameter("api_key", apiKey2)
                 parameter("language", "fr-FR")
             }
             if (response.status.value in 200..299) {
-                Resource.Success(response.body<MovieResponse>())
+                Resource.Success(response.body<CreditResponse>())
             } else {
-                Resource.Error(Exception("Erreur HTTP: ${response.status.value}"))
+                Resource.Error(Exception("Erreur HTTP crédits: ${response.status.value}"))
             }
         } catch (e: Exception) {
             Resource.Error(e)
