@@ -16,8 +16,13 @@ import dev.mobile.tpsae.data.api.Resource
 import dev.mobile.tpsae.data.model.MovieItem
 import dev.mobile.tpsae.data.model.Search
 import dev.mobile.tpsae.ui.SearchState
+import io.ktor.util.Hash.combine
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 
@@ -28,7 +33,20 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
 
     private val _uiState = MutableStateFlow<SearchState<List<MovieItem>>>(SearchState.Idle)
-    val uiState = _uiState.asStateFlow()
+    val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(_uiState,sortLabel) {
+        state, sort ->
+        if (state is SearchState.Success) {
+            val sortedList = when (sort) {
+                "Note" -> state.data.sortedByDescending { it.voteAverage }
+                "Date" -> state.data.sortedByDescending { it.releaseDate ?: "" }
+                "Titre" -> state.data.sortedBy { it.title }
+                else -> state.data.sortedByDescending { it.popularity }
+            }
+            SearchState.Success(sortedList)
+        } else {
+            state
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchState.Idle)
 
     fun getSearch(search: Search) {
 
