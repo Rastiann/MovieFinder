@@ -1,5 +1,6 @@
 package dev.mobile.tpsae.data.api
 
+import android.os.Build
 import dev.mobile.tpsae.data.model.CastMember
 import dev.mobile.tpsae.data.model.CrewMember
 import dev.mobile.tpsae.data.model.Genre
@@ -12,6 +13,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 
 // Toutes les réponses direct de l'API (elles sont ici sinon le dossier data serait trop gros)
@@ -45,35 +47,14 @@ data class GenreResponse(
 
 class MyRepository(private val client: HttpClient) {
 
-    private val apiKey2: String = "472069dc92079fbf32fbe2e44f7ad8bf"
+    private val apiKey: String = "472069dc92079fbf32fbe2e44f7ad8bf"
 
-    private suspend fun getPersonId(name: String): Int? {
-        return try {
-            val response = client.get("https://api.themoviedb.org/3/search/person") {
-                parameter("api_key", apiKey2)
-                parameter("query", name)
-            }
-            if (response.status.value in 200..299) {
-                response.body<PersonSearchResponse>().results.firstOrNull()?.id
-            } else null
-        } catch (e: Exception) {
-            null
+    private val language: String
+        get() {
+            val locale = Locale.getDefault()
+            val supported = listOf("fr-FR", "en-US")
+            return if (locale.toLanguageTag() in supported) locale.toLanguageTag() else "en-US"
         }
-    }
-
-    private suspend fun getCompanyId(name: String): Int? {
-        return try {
-            val response = client.get("https://api.themoviedb.org/3/search/company") {
-                parameter("api_key", apiKey2)
-                parameter("query", name)
-            }
-            if (response.status.value in 200..299) {
-                response.body<CompanySearchResponse>().results.firstOrNull()?.id
-            } else null
-        } catch (e: Exception) {
-            null
-        }
-    }
 
     suspend fun getMovies(search: Search): Resource<MovieResponse> {
         return try {
@@ -89,8 +70,8 @@ class MyRepository(private val client: HttpClient) {
             }
 
             val response = client.get(url) {
-                parameter("api_key", apiKey2)
-                parameter("language", "fr-FR")
+                parameter("api_key", apiKey)
+                parameter("language", language)
                 parameter("page", 1)
 
 
@@ -113,8 +94,9 @@ class MyRepository(private val client: HttpClient) {
                 // Filtrage manuel si on a utilisé search/movie (car il supporte peu de filtres)
                 if (search.title.isNotBlank()) {
                     val filtered = result.results.filter { movie ->
-                        val matchGenre = search.genreId == null || movie.genreIds.contains(search.genreId)
-                        // Note: filtrer par acteur/réalisateur/studio manuellement nécessite des appels par film, 
+                        val matchGenre =
+                            search.genreId == null || movie.genreIds.contains(search.genreId)
+                        // Note: filtrer par acteur/réalisateur/studio manuellement nécessite des appels par film,
                         // ce qui est trop lourd. On se limite au genre pour le filtrage manuel post-search.
                         matchGenre
                     }
@@ -129,6 +111,36 @@ class MyRepository(private val client: HttpClient) {
             Resource.Error(e)
         }
     }
+
+
+    private suspend fun getPersonId(name: String): Int? {
+        return try {
+            val response = client.get("https://api.themoviedb.org/3/search/person") {
+                parameter("api_key", apiKey)
+                parameter("query", name)
+            }
+            if (response.status.value in 200..299) {
+                response.body<PersonSearchResponse>().results.firstOrNull()?.id
+            } else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private suspend fun getCompanyId(name: String): Int? {
+        return try {
+            val response = client.get("https://api.themoviedb.org/3/search/company") {
+                parameter("api_key", apiKey)
+                parameter("query", name)
+            }
+            if (response.status.value in 200..299) {
+                response.body<CompanySearchResponse>().results.firstOrNull()?.id
+            } else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
 
     suspend fun getMovieFullInfo(movieId: Int): Resource<MovieFullDetails> {
         return try {
@@ -156,8 +168,8 @@ class MyRepository(private val client: HttpClient) {
             val response = client.get(
                 "https://api.themoviedb.org/3/movie/${movieId}/credits"
             ) {
-                parameter("api_key", apiKey2)
-                parameter("language", "fr-FR")
+                parameter("api_key", apiKey)
+                parameter("language", language)
             }
             if (response.status.value in 200..299) {
                 Resource.Success(response.body<CreditResponse>())
@@ -174,8 +186,8 @@ class MyRepository(private val client: HttpClient) {
             val response = client.get(
                 "https://api.themoviedb.org/3/movie/${movieId}"
             ) {
-                parameter("api_key", apiKey2)
-                parameter("language", "fr-FR")
+                parameter("api_key", apiKey)
+                parameter("language", language)
             }
             if (response.status.value in 200..299) {
                 Resource.Success(response.body<MovieDetails>())
@@ -192,8 +204,8 @@ class MyRepository(private val client: HttpClient) {
             val response = client.get(
                 "https://api.themoviedb.org/3/genre/movie/list"
             ) {
-                parameter("api_key", apiKey2)
-                parameter("language", "fr-FR")
+                parameter("api_key", apiKey)
+                parameter("language", language)
             }
             if (response.status.value in 200..299) {
                 Resource.Success(response.body<GenreResponse>())

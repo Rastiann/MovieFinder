@@ -110,7 +110,7 @@ fun SearchScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.list_description_activity),
+                    text = stringResource(R.string.search_description_activity),
                     fontSize = 13.sp,
                     color = TextMuted,
                     fontStyle = FontStyle.Italic

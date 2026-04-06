@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import dev.mobile.tpsae.R
 import dev.mobile.tpsae.activity.MovieActivity
 import dev.mobile.tpsae.data.model.MovieItem
 import dev.mobile.tpsae.data.model.Search
@@ -95,7 +98,7 @@ fun ListMovieScreen(
                             .clickable { close() }
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("Recherche", color = AccentGreen, fontSize = 12.sp)
+                    Text(stringResource(R.string.search_title_activity), color = AccentGreen, fontSize = 12.sp)
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -105,7 +108,7 @@ fun ListMovieScreen(
                 ) {
                     Column {
                         Text(
-                            "Résultats",
+                            stringResource(R.string.list_title_activity),
                             fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = TextPrimary
@@ -113,7 +116,7 @@ fun ListMovieScreen(
                         if (uiState is SearchState.Success) {
                             val count = (uiState as SearchState.Success<List<MovieItem>>).data.size
                             Text(
-                                "$count films trouvés",
+                                "$count " + stringResource(R.string.list_description_activity),
                                 fontSize = 12.sp,
                                 color = TextMuted
                             )
@@ -149,7 +152,7 @@ fun ListMovieScreen(
                             onDismissRequest = { listMoviesViewModel.sortExpanded.value = false },
                             containerColor = BgCard
                         ) {
-                            listOf("Popularité", "Note", "Date", "Titre").forEach { opt ->
+                            stringArrayResource(R.array.sort_options).forEach { opt ->
                                 DropdownMenuItem(
                                     text = { Text(opt, color = TextPrimary, fontSize = 13.sp) },
                                     onClick = {
@@ -169,7 +172,7 @@ fun ListMovieScreen(
                 val movies = (uiState as SearchState.Success<List<MovieItem>>).data
                 if (movies.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Aucun film trouvé", color = TextMuted)
+                        Text(stringResource(R.string.list_no_result), color = TextMuted)
                     }
                 } else {
                     LazyVerticalGrid(

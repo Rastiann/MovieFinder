@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +40,8 @@ import dev.mobile.tpsae.data.model.CrewMember
 import dev.mobile.tpsae.data.model.MovieFullDetails
 import dev.mobile.tpsae.data.model.ProductionCompany
 import dev.mobile.tpsae.ui.SearchState
+import dev.mobile.tpsae.R
+
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 private val BgDeep = Color(0xFF0D1117)
@@ -334,7 +337,7 @@ fun MovieScreen(
                     )
                 } else if (!movie?.tagline.isNullOrBlank()) {
                     Text(
-                        text = movie?.tagline ?: "",
+                        text = "\"" + movie.tagline + "\"",
                         fontSize = 15.sp,
                         fontStyle = FontStyle.Italic,
                         color = AccentGreen,
@@ -348,7 +351,7 @@ fun MovieScreen(
                 Spacer(Modifier.height(20.dp))
 
                 // 1. Synopsis
-                SectionTitle("Synopsis")
+                SectionTitle(stringResource(R.string.movie_synopsis))
                 Spacer(Modifier.height(10.dp))
                 if (isLoading) {
                     repeat(3) {
@@ -374,7 +377,7 @@ fun MovieScreen(
                 Spacer(Modifier.height(20.dp))
 
                 // 2. Casting (LazyRow avec CastCard)
-                SectionTitle("Têtes d'affiche")
+                SectionTitle(stringResource(R.string.movie_cast))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -404,7 +407,7 @@ fun MovieScreen(
                 Spacer(Modifier.height(20.dp))
 
                 // 3. Studios (À la fin)
-                SectionTitle("Studios")
+                SectionTitle(stringResource(R.string.movie_companie))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
                     repeat(2) {
@@ -427,7 +430,7 @@ fun MovieScreen(
                 Spacer(Modifier.height(20.dp))
 
                 // 4. Équipe principale (Vertical)
-                SectionTitle("Équipe principale")
+                SectionTitle(stringResource(R.string.movie_crew))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
                     repeat(3) {

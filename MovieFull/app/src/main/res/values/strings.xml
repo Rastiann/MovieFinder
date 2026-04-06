@@ -9,7 +9,7 @@
     <string name="search_studio">Studio / Producer</string>
     <string name="search_director">Director</string>
     <string name="search_actor">Actor / Actress</string>
-    <string name="search_button">Search</string>
+    <string name="search_button">SEARCH</string>
     <string name="search_reset">Reset filters</string>
 
     <!-- List Activity -->

@@ -11,7 +11,7 @@ data class MovieDetails(
     val title: String,
     @SerialName("release_date") val releaseDate: String,
     @SerialName("vote_average") val voteAverage: Float,
-    val tagline: String,
+    val tagline: String?,
     val overview : String,
     @SerialName("production_companies") val productionCompanies : List<ProductionCompany>,
 )
