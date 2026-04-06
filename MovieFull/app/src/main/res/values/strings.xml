@@ -1,3 +1,32 @@
 <resources>
     <string name="app_name">MovieFull</string>
+
+    <!-- Search Activity -->
+    <string name="search_title_activity">Search</string>
+    <string name="search_description_activity">Find the perfect movie</string>
+    <string name="search_title">Movie title</string>
+    <string name="search_genre">Genre</string>
+    <string name="search_studio">Studio / Producer</string>
+    <string name="search_director">Director</string>
+    <string name="search_actor">Actor / Actress</string>
+    <string name="search_button">Search</string>
+    <string name="search_reset">Reset filters</string>
+
+    <!-- List Activity -->
+    <string name="list_title_activity">Results</string>
+    <string name="list_no_result">No movies found</string>
+    <string name="list_description_activity">movies found</string>
+    <string-array name="sort_options">
+        <item>Popularity</item>
+        <item>Rating</item>
+        <item>Date</item>
+        <item>Title</item>
+    </string-array>
+
+    <!-- Movie Activity -->
+    <string name="movie_synopsis">SYNOPSIS</string>
+    <string name="movie_cast">TOP CAST</string>
+    <string name="movie_companie">STUDIOS</string>
+    <string name="movie_crew">MAIN CREW</string>
+
 </resources>

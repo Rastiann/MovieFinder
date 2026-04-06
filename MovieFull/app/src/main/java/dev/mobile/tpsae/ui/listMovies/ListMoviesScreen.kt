@@ -42,7 +42,6 @@ private val TextMuted = Color(0xFF8B949E)
 private val Border = Color(0xFF30363D)
 private val StarYellow = Color(0xFFFFC107)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListMovieScreen(
     search: Search?,

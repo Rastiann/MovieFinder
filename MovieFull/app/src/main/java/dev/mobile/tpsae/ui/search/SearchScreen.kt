@@ -1,6 +1,7 @@
 package dev.mobile.tpsae.ui.search
 
 import android.content.Intent
+import android.provider.Settings.Global.getString
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,12 +20,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.mobile.tpsae.R
 import dev.mobile.tpsae.activity.ListMoviesActivity
 import dev.mobile.tpsae.ui.SearchState
 import kotlinx.coroutines.flow.forEach
@@ -91,7 +94,7 @@ fun SearchScreen(
             // ── Header ──────────────────────────────────────────────────────
             Column(modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
-                    text = "MOVIEFULL",
+                    text = stringResource(R.string.app_name).uppercase(),
                     fontSize = 11.sp,
                     letterSpacing = 6.sp,
                     color = AccentGreen,
@@ -99,7 +102,7 @@ fun SearchScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Recherche",
+                    text = stringResource(R.string.search_title_activity),
                     fontSize = 32.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = TextPrimary,
@@ -107,7 +110,7 @@ fun SearchScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Trouvez le film parfait",
+                    text = stringResource(R.string.list_description_activity),
                     fontSize = 13.sp,
                     color = TextMuted,
                     fontStyle = FontStyle.Italic
@@ -118,7 +121,7 @@ fun SearchScreen(
             CineField(
                 value = search.title,
                 onValueChange = { searchViewModel.search.value = search.copy(title = it) },
-                label = "Titre du film",
+                label = stringResource(R.string.search_title),
                 icon = Icons.Default.Search
             )
 
@@ -156,7 +159,11 @@ fun SearchScreen(
                                 searchViewModel.genreExpanded.value = true
                             },
                             placeholder = {
-                                Text("Genre", color = TextMuted, fontSize = 14.sp)
+                                Text(
+                                    stringResource(R.string.search_genre),
+                                    color = TextMuted,
+                                    fontSize = 14.sp
+                                )
                             },
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = TextPrimary,
@@ -220,21 +227,21 @@ fun SearchScreen(
             CineField(
                 value = search.studio,
                 onValueChange = { searchViewModel.search.value = search.copy(studio = it) },
-                label = "Studio / Producteur",
+                label = stringResource(R.string.search_studio),
                 icon = Icons.Default.Home  // était Business
             )
 
             CineField(
                 value = search.director,
                 onValueChange = { searchViewModel.search.value = search.copy(director = it) },
-                label = "Réalisateur",
+                label = stringResource(R.string.search_director),
                 icon = Icons.Default.PlayArrow  // était Videocam
             )
 
             CineField(
                 value = search.actor,
                 onValueChange = { searchViewModel.search.value = search.copy(actor = it) },
-                label = "Acteur / Actrice",
+                label = stringResource(R.string.search_actor),
                 icon = Icons.Default.Person
             )
 
@@ -268,7 +275,7 @@ fun SearchScreen(
                 Icon(Icons.Default.Search, contentDescription = null, tint = Color.Black)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    "RECHERCHER",
+                    stringResource(R.string.search_button),
                     color = Color.Black,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.sp,
@@ -283,7 +290,7 @@ fun SearchScreen(
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text("Réinitialiser les filtres", color = TextMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.search_reset), color = TextMuted, fontSize = 12.sp)
             }
         }
 
