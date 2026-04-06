@@ -1,7 +1,6 @@
 package dev.mobile.tpsae.ui.search
 
 import android.content.Intent
-import android.provider.Settings.Global.getString
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,17 +28,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.mobile.tpsae.R
 import dev.mobile.tpsae.activity.ListMoviesActivity
-import dev.mobile.tpsae.ui.SearchState
-import kotlinx.coroutines.flow.forEach
+import dev.mobile.tpsae.data.model.Search
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 // ── Palette Letterboxd-like ──────────────────────────────────────────────────
 private val BgDeep = Color(0xFF0D1117)
 private val BgCard = Color(0xFF161B22)
 private val BgInput = Color(0xFF1C2333)
 private val AccentGreen = Color(0xFF00C030)
-private val AccentRed = Color(0xFFE53935)
 private val TextPrimary = Color(0xFFF0F6FC)
 private val TextMuted = Color(0xFF8B949E)
 private val Border = Color(0xFF30363D)
@@ -228,14 +226,14 @@ fun SearchScreen(
                 value = search.studio,
                 onValueChange = { searchViewModel.search.value = search.copy(studio = it) },
                 label = stringResource(R.string.search_studio),
-                icon = Icons.Default.Home  // était Business
+                icon = Icons.Default.Home
             )
 
             CineField(
                 value = search.director,
                 onValueChange = { searchViewModel.search.value = search.copy(director = it) },
                 label = stringResource(R.string.search_director),
-                icon = Icons.Default.PlayArrow  // était Videocam
+                icon = Icons.Default.PlayArrow
             )
 
             CineField(
@@ -252,14 +250,43 @@ fun SearchScreen(
                         search.copy(year = it.toIntOrNull() ?: search.year)
                 },
                 label = "Année de sortie  (ex: 2023)",
-                icon = Icons.Default.DateRange  // était CalendarToday
+                icon = Icons.Default.DateRange
             )
 
+            //slider maxResults
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "${stringResource(R.string.search_maxRes)} : ${search.maxResults}",
+                        color = TextPrimary,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        text = "${(search.maxResults+19)/20} page(s)",
+                        color = TextMuted,
+                        fontSize = 12.sp
+                    )
+                }
+                Slider(
+                    value = search.maxResults.toFloat(),
+                    onValueChange = {
+                        searchViewModel.search.value = search.copy(maxResults = it.roundToInt())
+                    },
+                    valueRange = 20f..100f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = AccentGreen,
+                        activeTrackColor = AccentGreen,
+                        inactiveTrackColor = Border
+                    )
+                )
+            }
 
-
-            Spacer(Modifier.height(8.dp))
-
-            // ── Bouton Rechercher ────────────────────────────────────────────
+            //search
             Button(
                 onClick = {
                     val intent: Intent = Intent(context, ListMoviesActivity::class.java)
@@ -283,7 +310,7 @@ fun SearchScreen(
                 )
             }
 
-            // ── Reset ────────────────────────────────────────────────────────
+            //reset
             TextButton(
                 onClick = {
                     searchViewModel.reset()

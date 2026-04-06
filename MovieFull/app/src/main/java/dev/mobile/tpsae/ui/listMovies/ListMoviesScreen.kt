@@ -55,12 +55,14 @@ fun ListMovieScreen(
     val uiState by listMoviesViewModel.uiState.collectAsStateWithLifecycle()
     val sortExpanded by listMoviesViewModel.sortExpanded.collectAsStateWithLifecycle()
     val sortLabel by listMoviesViewModel.sortLabel.collectAsStateWithLifecycle()
+    val currentPage by listMoviesViewModel.currentPage.collectAsStateWithLifecycle()
+    val maxPages by listMoviesViewModel.maxPages.collectAsStateWithLifecycle()
+    
     val context = LocalContext.current
 
-    // On lance la recherche une seule fois au chargement
     LaunchedEffect(search) {
         if (search != null) {
-            listMoviesViewModel.getSearch(search)
+            listMoviesViewModel.loadSearch(search)
         }
     }
 
@@ -114,9 +116,8 @@ fun ListMovieScreen(
                             color = TextPrimary
                         )
                         if (uiState is SearchState.Success) {
-                            val count = (uiState as SearchState.Success<List<MovieItem>>).data.size
                             Text(
-                                "$count " + stringResource(R.string.list_description_activity),
+                                "Page $currentPage/$maxPages",
                                 fontSize = 12.sp,
                                 color = TextMuted
                             )
@@ -161,6 +162,45 @@ fun ListMovieScreen(
                                     }
                                 )
                             }
+                        }
+                    }
+                }
+            }
+        },
+        bottomBar = {
+            if (uiState is SearchState.Success && maxPages > 1) {
+                Surface(
+                    color = BgDeep,
+                    tonalElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth().border(1.dp, Border)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = { listMoviesViewModel.previousPage() },
+                            enabled = currentPage > 1,
+                            colors = ButtonDefaults.buttonColors(containerColor = BgCard, contentColor = TextPrimary),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                            Text(stringResource(R.string.list_title_previous))
+                        }
+
+                        Text("Page $currentPage", color = TextPrimary, fontWeight = FontWeight.Bold)
+
+                        Button(
+                            onClick = { listMoviesViewModel.nextPage() },
+                            enabled = currentPage < maxPages,
+                            colors = ButtonDefaults.buttonColors(containerColor = BgCard, contentColor = TextPrimary),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(stringResource(R.string.list_title_next))
+                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
                         }
                     }
                 }
@@ -222,7 +262,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
-                .background(Color.DarkGray) // Placeholder color
+                .background(Color.DarkGray)
         ) {
             AsyncImage(
                 model = "https://image.tmdb.org/t/p/w500${movie.posterPath}",
@@ -231,7 +271,6 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
                 contentScale = ContentScale.Crop
             )
 
-            // Badge note
             Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)

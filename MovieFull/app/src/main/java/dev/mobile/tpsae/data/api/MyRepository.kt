@@ -1,6 +1,5 @@
 package dev.mobile.tpsae.data.api
 
-import android.os.Build
 import dev.mobile.tpsae.data.model.CastMember
 import dev.mobile.tpsae.data.model.CrewMember
 import dev.mobile.tpsae.data.model.Genre
@@ -38,6 +37,8 @@ data class CreditResponse(
 @Serializable
 data class MovieResponse(
     val results: List<MovieItem>,
+    val total_pages: Int = 1,
+    val total_results: Int = 0
 )
 
 @Serializable
@@ -56,7 +57,7 @@ class MyRepository(private val client: HttpClient) {
             return if (locale.toLanguageTag() in supported) locale.toLanguageTag() else "en-US"
         }
 
-    suspend fun getMovies(search: Search): Resource<MovieResponse> {
+    suspend fun getMovies(search: Search, page: Int = 1): Resource<MovieResponse> {
         return try {
             val actorId = if (search.actor.isNotBlank()) getPersonId(search.actor) else null
             val directorId =
@@ -72,8 +73,7 @@ class MyRepository(private val client: HttpClient) {
             val response = client.get(url) {
                 parameter("api_key", apiKey)
                 parameter("language", language)
-                parameter("page", 1)
-
+                parameter("page", page)
 
                 if (search.title.isNotBlank()) {
                     parameter("query", search.title)
@@ -91,7 +91,6 @@ class MyRepository(private val client: HttpClient) {
             if (response.status.value in 200..299) {
                 var result = response.body<MovieResponse>()
 
-                // Filtrage manuel si on a utilisé search/movie (car il supporte peu de filtres)
                 if (search.title.isNotBlank()) {
                     val filtered = result.results.filter { movie ->
                         val matchGenre =
@@ -111,7 +110,6 @@ class MyRepository(private val client: HttpClient) {
             Resource.Error(e)
         }
     }
-
 
     private suspend fun getPersonId(name: String): Int? {
         return try {
@@ -141,10 +139,8 @@ class MyRepository(private val client: HttpClient) {
         }
     }
 
-
     suspend fun getMovieFullInfo(movieId: Int): Resource<MovieFullDetails> {
         return try {
-
             val detailsRessource = getMovieDetails(movieId)
             val creditsResource = getMovieCredits(movieId)
 
@@ -157,7 +153,6 @@ class MyRepository(private val client: HttpClient) {
             } else {
                 Resource.Error(Exception("Erreur inconnue"))
             }
-
         } catch (e: Exception) {
             Resource.Error(e)
         }

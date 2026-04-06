@@ -9,6 +9,7 @@
     <string name="search_studio">Studio / Producteur</string>
     <string name="search_director">Réalisateur</string>
     <string name="search_actor">Acteur / Actrice</string>
+    <string name="search_maxRes">Résultats maximum</string>
     <string name="search_button">RECHERCHER</string>
     <string name="search_reset">Réinitialiser les filtres</string>
 
@@ -22,6 +23,8 @@
         <item>Date</item>
         <item>Titre</item>
     </string-array>
+    <string name="list_title_previous">Précédent</string>
+    <string name="list_title_next">Suivant</string>
 
     <!-- List Activity -->
     <string name="movie_synopsis">SYNOPSIS</string>
