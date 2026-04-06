@@ -65,11 +65,12 @@ fun SearchScreen(
     }
 
     LaunchedEffect(search.genre) {
-        genres.forEach { genre ->
-            if (genre.name == search.genre) {
-                searchViewModel.search.value =
-                    search.copy(genreId = genre.id)
-            }
+        val genre = genres.find { it.name == search.genre }
+
+        if (genre !== null) {
+            searchViewModel.search.value = search.copy(genreId = genre.id)
+        } else {
+            searchViewModel.search.value.genreId = null
         }
     }
 

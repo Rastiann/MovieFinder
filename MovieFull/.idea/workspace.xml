@@ -10,71 +10,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f9769829-3c0f-4931-865a-676100e114e8" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/build.gradle.kts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/proguard-rules.pro" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/androidTest/java/dev/mobile/tpsae/ExampleInstrumentedTest.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/AndroidManifest.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/MyApplication.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/activity/ListMoviesActivity.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/activity/MainActivity.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/activity/MovieActivity.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/api/MyRepository.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/api/Ressource.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/CastMember.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/CrewMember.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/Genre.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/MovieDetails.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/MovieFullDetails.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/MovieItem.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/ProductionCompany.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/Search.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/response/CreditResponse.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/data/model/response/MovieResponse.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/SearchState.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesViewModel.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/movie/MovieScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/movie/MovieViewModel.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/search/SearchScreen.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/search/SearchViewModel.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/theme/Color.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/theme/Theme.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/java/dev/mobile/tpsae/ui/theme/Type.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/drawable/ic_launcher_background.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/drawable/ic_launcher_foreground.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-anydpi/ic_launcher.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-hdpi/ic_launcher.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-hdpi/ic_launcher_round.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-mdpi/ic_launcher.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-mdpi/ic_launcher_round.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xhdpi/ic_launcher.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xxhdpi/ic_launcher.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/values/colors.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/values/strings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/values/themes.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/xml/backup_rules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/main/res/xml/data_extraction_rules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/app/src/test/java/dev/mobile/tpsae/ExampleUnitTest.kt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/build.gradle.kts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradle.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradle/gradle-daemon-jvm.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradle/libs.versions.toml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradlew" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/gradlew.bat" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../TpSae/settings.gradle.kts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../sae/.idea/caches/deviceStreaming.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../sae/.idea/deploymentTargetSelector.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../sae/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../sae/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/../sae/.idea/workspace.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchScreen.kt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
