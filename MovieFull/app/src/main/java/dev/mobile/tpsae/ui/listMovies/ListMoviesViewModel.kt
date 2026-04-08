@@ -37,6 +37,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
     private var currentSearch: Search? = null
 
+    //le combine permet à l'uistate de ré-exécuté le dès que l'un des 4 flows change
     val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(
         _allMovies, 
         sortLabel, 
@@ -57,6 +58,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                         else -> allMovies.sortedByDescending { it.popularity }
                     }
 
+                    //calcul pour le ré-affichage suite au trie
                     val startIndex = (page - 1) * 20
                     val pageResults = sortedFullList.drop(startIndex).take(20)
                     
@@ -92,12 +94,16 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
             val accumulatedMovies = mutableListOf<MovieItem>()
             var hasError = false
             var errorMsg = ""
+            
+            val targetPages = _maxPages.value
 
-            //chargement de toutes les pages
-            for (p in 1.._maxPages.value) {
+            //chargement de toutes les pages nécessaires
+            for (p in 1..targetPages) {
                 val response = myRepository.getMovies(search, page = p)
                 if (response is Resource.Success) {
                     accumulatedMovies.addAll(response.data.results)
+                    // Si l'API renvoie moins de 20 résultats, c'est qu'il n'y a plus rien après
+                    if (response.data.results.size < 20) break
                 } else if (response is Resource.Error) {
                     hasError = true
                     errorMsg = response.exception.message ?: "Erreur de connexion"
@@ -108,8 +114,13 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
             if (hasError) {
                 _loadState.value = SearchState.Error(errorMsg)
             } else {
-                //tronque à maxResults au cas où l'API renverrait plus
-                _allMovies.value = accumulatedMovies.take(search.maxResults)
+                // On garde exactement ce qu'on a trouvé (bridé par maxResults)
+                val finalMovies = accumulatedMovies.take(search.maxResults)
+                _allMovies.value = finalMovies
+                
+                // RECALCUL DU NOMBRE DE PAGES RÉEL
+                _maxPages.value = ceil(finalMovies.size.toDouble() / 20.0).toInt().coerceAtLeast(1)
+
                 _loadState.value = SearchState.Success(Unit)
             }
         }
