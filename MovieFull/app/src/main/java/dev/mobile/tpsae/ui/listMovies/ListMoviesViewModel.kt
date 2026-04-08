@@ -23,7 +23,6 @@ import kotlin.math.ceil
 
 class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
-
     var sortExpanded = MutableStateFlow(false)
     var sortLabel = MutableStateFlow(MovieSort.POPULARITY)
 
@@ -33,20 +32,37 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     private val _maxPages = MutableStateFlow(1)
     val maxPages: StateFlow<Int> = _maxPages
 
+    private val _allMovies = MutableStateFlow<List<MovieItem>>(emptyList())
+    private val _loadState = MutableStateFlow<SearchState<Unit>>(SearchState.Idle)
+
     private var currentSearch: Search? = null
 
-    private val _uiState = MutableStateFlow<SearchState<List<MovieItem>>>(SearchState.Idle)
-    val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(_uiState, sortLabel) { state, sort ->
-        if (state is SearchState.Success) {
-            val sortedList = when (sort) {
-                MovieSort.RATING -> state.data.sortedByDescending { it.voteAverage }
-                MovieSort.DATE -> state.data.sortedByDescending { it.releaseDate ?: "" }
-                MovieSort.TITLE -> state.data.sortedBy { it.title }
-                else -> state.data.sortedByDescending { it.popularity }
+    val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(
+        _allMovies, 
+        sortLabel, 
+        _currentPage, 
+        _loadState
+    ) { allMovies, sort, page, loadState ->
+        when (loadState) {
+            is SearchState.Loading -> SearchState.Loading
+            is SearchState.Error -> SearchState.Error(loadState.message)
+            else -> {
+                if (allMovies.isEmpty()) {
+                    SearchState.Success(emptyList())
+                } else {
+                    val sortedFullList = when (sort) {
+                        MovieSort.RATING -> allMovies.sortedByDescending { it.voteAverage }
+                        MovieSort.DATE -> allMovies.sortedByDescending { it.releaseDate ?: "" }
+                        MovieSort.TITLE -> allMovies.sortedBy { it.title }
+                        else -> allMovies.sortedByDescending { it.popularity }
+                    }
+
+                    val startIndex = (page - 1) * 20
+                    val pageResults = sortedFullList.drop(startIndex).take(20)
+                    
+                    SearchState.Success(pageResults)
+                }
             }
-            SearchState.Success(sortedList)
-        } else {
-            state
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SearchState.Idle)
 
@@ -54,49 +70,47 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
         currentSearch = search
         _currentPage.value = 1
         _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt().coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
-        fetchMovies()
+        fetchAllMovies()
     }
 
     fun nextPage() {
         if (_currentPage.value < _maxPages.value) {
             _currentPage.value += 1
-            fetchMovies()
         }
     }
 
     fun previousPage() {
         if (_currentPage.value > 1) {
             _currentPage.value -= 1
-            fetchMovies()
         }
     }
 
-    private fun fetchMovies() {
+    private fun fetchAllMovies() {
         val search = currentSearch ?: return
         viewModelScope.launch {
-            _uiState.value = SearchState.Loading
+            _loadState.value = SearchState.Loading
+            val accumulatedMovies = mutableListOf<MovieItem>()
+            var hasError = false
+            var errorMsg = ""
 
-            val response = myRepository.getMovies(search, page = _currentPage.value)
-
-            _uiState.value = when (response) {
-                is Resource.Success -> {
-                    // Si on est sur la dernière page, on coupe la liste pour respecter le maxResults exact
-                    val results = if (_currentPage.value == _maxPages.value) {
-                        val remainingInTotal = search.maxResults - ((_currentPage.value - 1) * 20)
-                        if (remainingInTotal in 1..19) {
-                            response.data.results.take(remainingInTotal)
-                        } else {
-                            response.data.results
-                        }
-                    } else {
-                        response.data.results
-                    }
-                    SearchState.Success(results)
+            //chargement de toutes les pages
+            for (p in 1.._maxPages.value) {
+                val response = myRepository.getMovies(search, page = p)
+                if (response is Resource.Success) {
+                    accumulatedMovies.addAll(response.data.results)
+                } else if (response is Resource.Error) {
+                    hasError = true
+                    errorMsg = response.exception.message ?: "Erreur de connexion"
+                    break
                 }
+            }
 
-                is Resource.Error -> SearchState.Error(
-                    response.exception.message ?: "Erreur Inattendue"
-                )
+            if (hasError) {
+                _loadState.value = SearchState.Error(errorMsg)
+            } else {
+                //tronque à maxResults au cas où l'API renverrait plus
+                _allMovies.value = accumulatedMovies.take(search.maxResults)
+                _loadState.value = SearchState.Success(Unit)
             }
         }
     }
