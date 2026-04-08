@@ -34,7 +34,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
     private val _allMovies = MutableStateFlow<List<MovieItem>>(emptyList())
 
-    // Permet de savoir si on est en train de charger des données
+    //permet de savoir si on est en train de charger des données
     private val _loadState = MutableStateFlow<SearchState<Unit>>(SearchState.Idle)
 
     private var currentSearch: Search? = null
@@ -54,7 +54,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                     SearchState.Success(emptyList())
                 } else {
 
-                    // Trie des films selon le filtre choisi
+                    //trie des films selon le filtre choisi
                     val sortedFullList = when (sort) {
                         MovieSort.RATING -> allMovies.sortedByDescending { it.voteAverage }
                         MovieSort.DATE -> allMovies.sortedByDescending { it.releaseDate ?: "" }
@@ -75,8 +75,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     fun loadSearch(search: Search) {
         currentSearch = search
         _currentPage.value = 1
-        _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt()
-            .coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
+        _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt().coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
         get()
     }
 
@@ -93,7 +92,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     }
 
     private fun get() {
-        val search = currentSearch ?: return
+        val search = currentSearch ?: return //par mesure de sécurité on vérifie que currentSearch n'est pas null
         viewModelScope.launch {
             _loadState.value = SearchState.Loading
             val accumulatedMovies = mutableListOf<MovieItem>()
@@ -107,7 +106,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                 val response = myRepository.getMovies(search, page = p)
                 if (response is Resource.Success) {
                     accumulatedMovies.addAll(response.data.results)
-                    // Si l'API renvoie moins de 20 résultats, c'est qu'il n'y a plus rien après
+                    //si l'API renvoie moins de 20 résultats, c'est qu'il n'y a plus rien après
                     if (response.data.results.size < 20) break
                 } else if (response is Resource.Error) {
                     hasError = true
@@ -119,11 +118,11 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
             if (hasError) {
                 _loadState.value = SearchState.Error(errorMsg)
             } else {
-                // On garde exactement ce qu'on a trouvé (bridé par maxResults)
+                //on garde exactement ce qu'on a trouvé (bridé par maxResults)
                 val finalMovies = accumulatedMovies.take(search.maxResults)
                 _allMovies.value = finalMovies
 
-                // RECALCUL DU NOMBRE DE PAGES RÉEL
+                //recalcul du nombre de page après la réception des films
                 _maxPages.value = ceil(finalMovies.size.toDouble() / 20.0).toInt().coerceAtLeast(1)
 
                 _loadState.value = SearchState.Success(Unit)
