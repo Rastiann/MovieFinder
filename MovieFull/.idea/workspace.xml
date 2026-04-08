@@ -9,21 +9,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f9769829-3c0f-4931-865a-676100e114e8" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/../images/searchactivity.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/deploymentTargetSelector.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/deploymentTargetSelector.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/activity/MovieActivity.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/activity/MovieActivity.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/CrewMember.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/CrewMember.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/Genre.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/Genre.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/MovieDetails.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/data/model/MovieDetails.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesScreen.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/listMovies/ListMoviesViewModel.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/movie/MovieScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/movie/MovieScreen.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchScreen.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchScreen.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchViewModel.kt" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/dev/mobile/tpsae/ui/search/SearchViewModel.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../README.md" beforeDir="false" afterPath="$PROJECT_DIR$/../README.md" afterDir="false" />
-    </list>
+    <list default="true" id="f9769829-3c0f-4931-865a-676100e114e8" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
