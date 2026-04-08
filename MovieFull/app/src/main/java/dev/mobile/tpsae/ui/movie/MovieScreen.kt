@@ -114,7 +114,6 @@ fun MovieScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            // ── Hero ─────────────────────────────────────────────────────────
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -192,14 +191,12 @@ fun MovieScreen(
                 }
             }
 
-            // ── Contenu principal ────────────────────────────────────────────
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .offset(y = (-40).dp)
             ) {
-                // Header (Poster + Titre)
                 Row(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -320,7 +317,6 @@ fun MovieScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // Slogan
                 if (isLoading) {
                     Box(
                         modifier = Modifier
@@ -344,7 +340,6 @@ fun MovieScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
-                // 1. Synopsis
                 SectionTitle(stringResource(R.string.movie_synopsis))
                 Spacer(Modifier.height(10.dp))
                 if (isLoading) {
@@ -371,7 +366,6 @@ fun MovieScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
-                // 2. Casting (LazyRow avec CastCard)
                 SectionTitle(stringResource(R.string.movie_cast))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
@@ -401,7 +395,6 @@ fun MovieScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
-                // 3. Studios (À la fin)
                 SectionTitle(stringResource(R.string.movie_companie))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
@@ -424,7 +417,6 @@ fun MovieScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
-                // 4. Équipe principale (Vertical)
                 SectionTitle(stringResource(R.string.movie_crew))
                 Spacer(Modifier.height(12.dp))
                 if (isLoading) {
@@ -523,7 +515,6 @@ private fun CrewCard(crew: CrewMember) {
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Image circulaire (différent des acteurs qui sont rectangulaires)
         Box(
             modifier = Modifier
                 .size(42.dp)

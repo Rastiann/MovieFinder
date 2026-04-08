@@ -33,6 +33,8 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     val maxPages: StateFlow<Int> = _maxPages
 
     private val _allMovies = MutableStateFlow<List<MovieItem>>(emptyList())
+
+    // Permet de savoir si on est en train de charger des données
     private val _loadState = MutableStateFlow<SearchState<Unit>>(SearchState.Idle)
 
     private var currentSearch: Search? = null
@@ -41,7 +43,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(
         _allMovies, 
         sortLabel, 
-        _currentPage, 
+        _currentPage,
         _loadState
     ) { allMovies, sort, page, loadState ->
         when (loadState) {
@@ -51,6 +53,8 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                 if (allMovies.isEmpty()) {
                     SearchState.Success(emptyList())
                 } else {
+
+                    // Trie des films selon le filtre choisi
                     val sortedFullList = when (sort) {
                         MovieSort.RATING -> allMovies.sortedByDescending { it.voteAverage }
                         MovieSort.DATE -> allMovies.sortedByDescending { it.releaseDate ?: "" }
@@ -72,7 +76,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
         currentSearch = search
         _currentPage.value = 1
         _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt().coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
-        fetchAllMovies()
+        get()
     }
 
     fun nextPage() {
@@ -87,7 +91,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
         }
     }
 
-    private fun fetchAllMovies() {
+    private fun get() {
         val search = currentSearch ?: return
         viewModelScope.launch {
             _loadState.value = SearchState.Loading
@@ -117,7 +121,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                 // On garde exactement ce qu'on a trouvé (bridé par maxResults)
                 val finalMovies = accumulatedMovies.take(search.maxResults)
                 _allMovies.value = finalMovies
-                
+
                 // RECALCUL DU NOMBRE DE PAGES RÉEL
                 _maxPages.value = ceil(finalMovies.size.toDouble() / 20.0).toInt().coerceAtLeast(1)
 

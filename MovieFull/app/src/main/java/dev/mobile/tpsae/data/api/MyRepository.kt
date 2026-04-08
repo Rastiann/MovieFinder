@@ -46,6 +46,7 @@ data class GenreResponse(
     val genres: List<Genre>,
 )
 
+// DAO de l'application
 class MyRepository(private val client: HttpClient) {
 
     private val apiKey: String = "472069dc92079fbf32fbe2e44f7ad8bf"
@@ -57,19 +58,25 @@ class MyRepository(private val client: HttpClient) {
             return if (locale.toLanguageTag() in supported) locale.toLanguageTag() else "en-US"
         }
 
+    // Permet d'obtenir la liste des films correspondant à la recherche donnée
     suspend fun getMovies(search: Search, page: Int = 1): Resource<MovieResponse> {
         return try {
+
+            // Trouve l'id de l'acteur/réalisateur/studio si ils existent null sinon
             val actorId = if (search.actor.isNotBlank()) getPersonId(search.actor) else null
             val directorId =
                 if (search.director.isNotBlank()) getPersonId(search.director) else null
             val studioId = if (search.studio.isNotBlank()) getCompanyId(search.studio) else null
 
+            // Construit l'url de la recherche
+            // Diffère selon si c'est une recherche de film title ou pas
             val url = if (search.title.isNotBlank()) {
                 "https://api.themoviedb.org/3/search/movie"
             } else {
                 "https://api.themoviedb.org/3/discover/movie"
             }
 
+            // Effectue la recherche avec tout les paramètres
             val response = client.get(url) {
                 parameter("api_key", apiKey)
                 parameter("language", language)
@@ -79,7 +86,6 @@ class MyRepository(private val client: HttpClient) {
                     parameter("query", search.title)
                     if (search.year > 0) parameter("primary_release_year", search.year)
                 } else {
-                    parameter("sort_by", "popularity.desc")
                     if (search.year > 0) parameter("primary_release_year", search.year)
                     search.genreId?.let { parameter("with_genres", it) }
                     actorId?.let { parameter("with_cast", it) }
@@ -87,6 +93,7 @@ class MyRepository(private val client: HttpClient) {
                     studioId?.let { parameter("with_companies", it) }
                 }
             }
+
 
             if (response.status.value in 200..299) {
                 var result = response.body<MovieResponse>()
@@ -139,6 +146,7 @@ class MyRepository(private val client: HttpClient) {
         }
     }
 
+    // Permet d'obtenir un objet contenant les credits et details d'un film
     suspend fun getMovieFullInfo(movieId: Int): Resource<MovieFullDetails> {
         return try {
             val detailsRessource = getMovieDetails(movieId)
@@ -158,6 +166,7 @@ class MyRepository(private val client: HttpClient) {
         }
     }
 
+    // Permet d'obtenir les credits d'un film
     suspend fun getMovieCredits(movieId: Int): Resource<CreditResponse> {
         return try {
             val response = client.get(
@@ -176,6 +185,7 @@ class MyRepository(private val client: HttpClient) {
         }
     }
 
+    // Permet d'obtenir les details d'un film
     suspend fun getMovieDetails(movieId: Int): Resource<MovieDetails> {
         return try {
             val response = client.get(
@@ -194,6 +204,7 @@ class MyRepository(private val client: HttpClient) {
         }
     }
 
+    // Permet d'obtenir la liste des genres de films
     suspend fun getGenres(): Resource<GenreResponse> {
         return try {
             val response = client.get(

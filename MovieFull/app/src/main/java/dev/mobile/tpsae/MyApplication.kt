@@ -12,10 +12,10 @@ import dev.mobile.tpsae.data.api.MyRepository
 class MyApplication : Application() {
     private val httpClient by lazy {
         HttpClient(Android) {
-            install(ContentNegotiation) {  // pas HttpClientConfig.install
+            install(ContentNegotiation) {
                 json(Json {
-                    prettyPrint = true        // pas JsonBuilder.prettyPrint
-                    ignoreUnknownKeys = true  // pas JsonBuilder.ignoreUnknownKeys
+                    prettyPrint = true
+                    ignoreUnknownKeys = true
                 })
             }
         }

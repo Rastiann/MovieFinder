@@ -80,7 +80,6 @@ fun SearchScreen(
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ── Header ──────────────────────────────────────────────────────
             Column(modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
                     text = stringResource(R.string.app_name).uppercase(),
@@ -101,7 +100,6 @@ fun SearchScreen(
                 )
             }
 
-            // ── Titre ────────────────────────────────────────────────────────
             CineField(
                 value = search.title,
                 onValueChange = { searchViewModel.search.value = search.copy(title = it) },
@@ -109,7 +107,6 @@ fun SearchScreen(
                 icon = Icons.Default.Search
             )
 
-            // ── Genre avec dropdown filtrant ─────────────────────────────────
             Column {
                 Box(
                     modifier = Modifier
@@ -238,7 +235,6 @@ fun SearchScreen(
                 icon = Icons.Default.DateRange
             )
 
-            //slider maxResults
             Column {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -270,7 +266,6 @@ fun SearchScreen(
                 )
             }
 
-            //search
             Button(
                 onClick = {
                     val intent: Intent = Intent(context, ListMoviesActivity::class.java)
@@ -294,7 +289,6 @@ fun SearchScreen(
                 )
             }
 
-            //reset
             TextButton(
                 onClick = {
                     searchViewModel.reset()
