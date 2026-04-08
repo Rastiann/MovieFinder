@@ -167,7 +167,10 @@ fun MovieScreen(
                         .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
+                                colors = listOf(
+                                    Color.Transparent,
+                                    MaterialTheme.colorScheme.background
+                                )
                             )
                         )
                 )
@@ -300,11 +303,15 @@ fun MovieScreen(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
                                             .background(MaterialTheme.colorScheme.surface)
-                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                                            .border(
+                                                1.dp,
+                                                MaterialTheme.colorScheme.outline,
+                                                RoundedCornerShape(4.dp)
+                                            )
                                             .padding(horizontal = 8.dp, vertical = 3.dp)
                                     ) {
                                         Text(
-                                            text = genre.name, 
+                                            text = genre.name,
                                             style = MaterialTheme.typography.bodySmall,
                                             fontSize = 10.sp
                                         )
@@ -497,8 +504,8 @@ private fun CompanieCard(company: ProductionCompany) {
         }
         Spacer(Modifier.width(12.dp))
         Text(
-            text = company.name, 
-            color = MaterialTheme.colorScheme.onBackground, 
+            text = company.name,
+            color = MaterialTheme.colorScheme.onBackground,
             fontSize = 14.sp
         )
     }

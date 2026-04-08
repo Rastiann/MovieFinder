@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -190,7 +191,8 @@ fun ListMovieScreen(
                         columns = GridCells.Fixed(2),
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         items(movies) { movie ->
                             MovieCard(movie = movie, onClick = {
@@ -202,54 +204,62 @@ fun ListMovieScreen(
                                 context.startActivity(intent)
                             })
                         }
-                    }
-                }
 
-                if (maxPages > 1) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.background,
-                        tonalElevation = 8.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(0.5.dp, MaterialTheme.colorScheme.outline)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Button(
-                                onClick = { listMoviesViewModel.previousPage() },
-                                enabled = currentPage > 1,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
-                                Text(stringResource(R.string.list_title_previous))
-                            }
+                        if (maxPages > 1) {
+                            item(span = { GridItemSpan(2) }) {
+                                Spacer(Modifier.height(16.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .border(
+                                            0.5.dp,
+                                            MaterialTheme.colorScheme.outline,
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(12.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Button(
+                                            onClick = { listMoviesViewModel.previousPage() },
+                                            enabled = currentPage > 1,
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.background,
+                                                contentColor = MaterialTheme.colorScheme.onBackground
+                                            ),
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                                            Text(stringResource(R.string.list_title_previous))
+                                        }
 
-                            Text(
-                                text = "Page $currentPage",
-                                color = MaterialTheme.colorScheme.onBackground,
-                                fontWeight = FontWeight.Bold
-                            )
+                                        Text(
+                                            text = "Page $currentPage",
+                                            color = MaterialTheme.colorScheme.onBackground,
+                                            fontWeight = FontWeight.Bold
+                                        )
 
-                            Button(
-                                onClick = { listMoviesViewModel.nextPage() },
-                                enabled = currentPage < maxPages,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.surface,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(stringResource(R.string.list_title_next))
-                                Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                                        Button(
+                                            onClick = { listMoviesViewModel.nextPage() },
+                                            enabled = currentPage < maxPages,
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.background,
+                                                contentColor = MaterialTheme.colorScheme.onBackground
+                                            ),
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Text(stringResource(R.string.list_title_next))
+                                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(32.dp))
                             }
                         }
                     }

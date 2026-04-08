@@ -2,6 +2,7 @@ package dev.mobile.tpsae.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
 @Serializable
 data class CrewMember(
     val name: String,

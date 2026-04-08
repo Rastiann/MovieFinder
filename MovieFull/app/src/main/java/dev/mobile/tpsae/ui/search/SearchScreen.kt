@@ -34,7 +34,6 @@ import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 
 
-
 @Composable
 fun SearchScreen(
     modifier: Modifier,
@@ -191,13 +190,23 @@ fun SearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(6.dp)
-                                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+                                        .background(
+                                            MaterialTheme.colorScheme.primary,
+                                            RoundedCornerShape(50)
+                                        )
                                 )
                                 Spacer(Modifier.width(12.dp))
-                                Text(g.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
+                                Text(
+                                    g.name,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontSize = 14.sp
+                                )
                             }
                             if (g != filteredGenres.take(6).last()) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outline,
+                                    thickness = 0.5.dp
+                                )
                             }
                         }
                     }
@@ -248,7 +257,7 @@ fun SearchScreen(
                         fontWeight = FontWeight.Medium
                     )
                     Text(
-                        text = "${(search.maxResults+19)/20} page(s)",
+                        text = "${(search.maxResults + 19) / 20} page(s)",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -278,7 +287,11 @@ fun SearchScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     stringResource(R.string.search_button),
@@ -295,7 +308,10 @@ fun SearchScreen(
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text(stringResource(R.string.search_reset), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.search_reset),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
 
@@ -314,7 +330,12 @@ private fun CineField(
         onValueChange = onValueChange,
         placeholder = { Text(label, style = MaterialTheme.typography.bodySmall) },
         leadingIcon = {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
         },
         singleLine = true,
         shape = RoundedCornerShape(12.dp),

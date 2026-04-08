@@ -19,7 +19,7 @@ class MovieActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val movieId : Int? = intent.getStringExtra(EXTRA_MOVIE_ID)?.let {
+        val movieId: Int? = intent.getStringExtra(EXTRA_MOVIE_ID)?.let {
             Json.decodeFromString<Int>(it)
         }
 

@@ -20,7 +20,7 @@ class SearchViewModel(val myRepository: MyRepository) : ViewModel() {
 
     // J'ai fais de la recherche une class comme ça c'est beaucoup plus rapide de récup les données
     var search: MutableStateFlow<Search> = MutableStateFlow(Search())
-    var genres : MutableStateFlow<List<Genre>> = MutableStateFlow(emptyList())
+    var genres: MutableStateFlow<List<Genre>> = MutableStateFlow(emptyList())
     var genreExpanded: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     fun reset() {

@@ -41,8 +41,8 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
     //le combine permet à l'uistate de ré-exécuté le dès que l'un des 4 flows change
     val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(
-        _allMovies, 
-        sortLabel, 
+        _allMovies,
+        sortLabel,
         _currentPage,
         _loadState
     ) { allMovies, sort, page, loadState ->
@@ -65,7 +65,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
                     //calcul pour le ré-affichage suite au trie
                     val startIndex = (page - 1) * 20
                     val pageResults = sortedFullList.drop(startIndex).take(20)
-                    
+
                     SearchState.Success(pageResults)
                 }
             }
@@ -75,7 +75,8 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     fun loadSearch(search: Search) {
         currentSearch = search
         _currentPage.value = 1
-        _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt().coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
+        _maxPages.value = ceil(search.maxResults.toDouble() / 20.0).toInt()
+            .coerceAtLeast(1) //on divise maxResults par 20 et on arrondit au supérieur
         get()
     }
 
@@ -98,7 +99,7 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
             val accumulatedMovies = mutableListOf<MovieItem>()
             var hasError = false
             var errorMsg = ""
-            
+
             val targetPages = _maxPages.value
 
             //chargement de toutes les pages nécessaires
