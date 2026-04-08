@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dev.mobile.tpsae.ui.movie.MovieScreen
-import dev.mobile.tpsae.ui.theme.TpSaeTheme
+import dev.mobile.tpsae.ui.theme.LetterBoxTheme
 import kotlinx.serialization.json.Json
 
 class MovieActivity : ComponentActivity() {
@@ -24,7 +24,7 @@ class MovieActivity : ComponentActivity() {
         }
 
         setContent {
-            TpSaeTheme {
+            LetterBoxTheme {
                 MovieScreen(
                     close = { finish() },
                     movieId = movieId

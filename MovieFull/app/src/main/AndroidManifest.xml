@@ -26,7 +26,7 @@
             android:exported="true"
             android:theme="@style/Theme.TpSae" />
         <activity
-            android:name=".activity.MainActivity"
+            android:name=".activity.SearchActivity"
             android:exported="true"
             android:theme="@style/Theme.TpSae">
             <intent-filter>

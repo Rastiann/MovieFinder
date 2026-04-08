@@ -33,14 +33,6 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
 
-// ── Palette Letterboxd-like ──────────────────────────────────────────────────
-private val BgDeep = Color(0xFF0D1117)
-private val BgCard = Color(0xFF161B22)
-private val BgInput = Color(0xFF1C2333)
-private val AccentGreen = Color(0xFF00C030)
-private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted = Color(0xFF8B949E)
-private val Border = Color(0xFF30363D)
 
 
 @Composable
@@ -79,7 +71,7 @@ fun SearchScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDeep)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = modifier
@@ -92,24 +84,19 @@ fun SearchScreen(
             Column(modifier = Modifier.padding(bottom = 8.dp)) {
                 Text(
                     text = stringResource(R.string.app_name).uppercase(),
-                    fontSize = 11.sp,
-                    letterSpacing = 6.sp,
-                    color = AccentGreen,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.search_title_activity),
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = TextPrimary,
-                    lineHeight = 34.sp
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.search_description_activity),
-                    fontSize = 13.sp,
-                    color = TextMuted,
+                    style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic
                 )
             }
@@ -128,10 +115,10 @@ fun SearchScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(BgInput)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
                         .border(
                             width = 1.dp,
-                            color = if (genreExpanded) AccentGreen else Border,
+                            color = if (genreExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                             shape = RoundedCornerShape(12.dp)
                         )
                         .clickable {
@@ -145,7 +132,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Default.List,
                             contentDescription = null,
-                            tint = if (genreExpanded) AccentGreen else TextMuted,
+                            tint = if (genreExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.width(12.dp))
@@ -158,16 +145,15 @@ fun SearchScreen(
                             placeholder = {
                                 Text(
                                     stringResource(R.string.search_genre),
-                                    color = TextMuted,
-                                    fontSize = 14.sp
+                                    style = MaterialTheme.typography.bodySmall
                                 )
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = TextPrimary,
-                                unfocusedTextColor = TextPrimary,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                                 focusedBorderColor = Color.Transparent,
                                 unfocusedBorderColor = Color.Transparent,
-                                cursorColor = AccentGreen
+                                cursorColor = MaterialTheme.colorScheme.primary
                             ),
                             modifier = Modifier.weight(1f),
                             singleLine = true
@@ -176,7 +162,7 @@ fun SearchScreen(
                             imageVector = if (genreExpanded) Icons.Default.KeyboardArrowUp
                             else Icons.Default.KeyboardArrowDown,
                             contentDescription = null,
-                            tint = TextMuted,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -187,10 +173,10 @@ fun SearchScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .background(BgCard)
+                            .background(MaterialTheme.colorScheme.surface)
                             .border(
                                 1.dp,
-                                Border,
+                                MaterialTheme.colorScheme.outline,
                                 RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
                             )
                     ) {
@@ -208,13 +194,13 @@ fun SearchScreen(
                                 Box(
                                     modifier = Modifier
                                         .size(6.dp)
-                                        .background(AccentGreen, RoundedCornerShape(50))
+                                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
                                 )
                                 Spacer(Modifier.width(12.dp))
-                                Text(g.name, color = TextPrimary, fontSize = 14.sp)
+                                Text(g.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
                             }
                             if (g != filteredGenres.take(6).last()) {
-                                HorizontalDivider(color = Border, thickness = 0.5.dp)
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
                             }
                         }
                     }
@@ -261,14 +247,13 @@ fun SearchScreen(
                 ) {
                     Text(
                         text = "${stringResource(R.string.search_maxRes)} : ${search.maxResults}",
-                        color = TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Text(
                         text = "${(search.maxResults+19)/20} page(s)",
-                        color = TextMuted,
-                        fontSize = 12.sp
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
                 Slider(
@@ -278,9 +263,9 @@ fun SearchScreen(
                     },
                     valueRange = 20f..100f,
                     colors = SliderDefaults.colors(
-                        thumbColor = AccentGreen,
-                        activeTrackColor = AccentGreen,
-                        inactiveTrackColor = Border
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.outline
                     )
                 )
             }
@@ -296,13 +281,13 @@ fun SearchScreen(
                     .fillMaxWidth()
                     .height(52.dp),
                 shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AccentGreen)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Icon(Icons.Default.Search, contentDescription = null, tint = Color.Black)
+                Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     stringResource(R.string.search_button),
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 2.sp,
                     fontSize = 13.sp
@@ -316,7 +301,7 @@ fun SearchScreen(
                 },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text(stringResource(R.string.search_reset), color = TextMuted, fontSize = 12.sp)
+                Text(stringResource(R.string.search_reset), style = MaterialTheme.typography.bodySmall)
             }
         }
 
@@ -333,20 +318,20 @@ private fun CineField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(label, color = TextMuted, fontSize = 14.sp) },
+        placeholder = { Text(label, style = MaterialTheme.typography.bodySmall) },
         leadingIcon = {
-            Icon(icon, contentDescription = null, tint = TextMuted, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         },
         singleLine = true,
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = BgInput,
-            unfocusedContainerColor = BgInput,
-            focusedBorderColor = AccentGreen,
-            unfocusedBorderColor = Border,
-            focusedTextColor = TextPrimary,
-            unfocusedTextColor = TextPrimary,
-            cursorColor = AccentGreen
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+            cursorColor = MaterialTheme.colorScheme.primary
         ),
         modifier = Modifier.fillMaxWidth()
     )

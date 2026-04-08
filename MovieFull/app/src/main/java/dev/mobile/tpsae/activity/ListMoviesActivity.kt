@@ -12,7 +12,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.mobile.tpsae.data.model.MovieItem
 import dev.mobile.tpsae.data.model.Search
 import dev.mobile.tpsae.ui.listMovies.ListMovieScreen
-import dev.mobile.tpsae.ui.theme.TpSaeTheme
+import dev.mobile.tpsae.ui.theme.LetterBoxTheme
 import kotlinx.serialization.json.Json
 
 class ListMoviesActivity : ComponentActivity() {
@@ -30,7 +30,7 @@ class ListMoviesActivity : ComponentActivity() {
         }
 
         setContent {
-            TpSaeTheme {
+            LetterBoxTheme {
                 Scaffold(modifier = Modifier.Companion.fillMaxSize()) { innerPadding ->
                     ListMovieScreen(
                         search = search,

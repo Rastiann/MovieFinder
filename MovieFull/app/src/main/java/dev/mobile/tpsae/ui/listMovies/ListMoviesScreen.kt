@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -35,15 +34,6 @@ import dev.mobile.tpsae.data.model.Search
 import dev.mobile.tpsae.ui.SearchState
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-
-// ── Palette ──────────────────────────────────────────────────────────────────
-private val BgDeep = Color(0xFF0D1117)
-private val BgCard = Color(0xFF161B22)
-private val AccentGreen = Color(0xFF00C030)
-private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted = Color(0xFF8B949E)
-private val Border = Color(0xFF30363D)
-private val StarYellow = Color(0xFFFFC107)
 
 @Composable
 fun ListMovieScreen(
@@ -81,12 +71,12 @@ fun ListMovieScreen(
     }
 
     Scaffold(
-        containerColor = BgDeep,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(BgDeep)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 20.dp)
                     .padding(top = 56.dp, bottom = 12.dp)
             ) {
@@ -94,13 +84,17 @@ fun ListMovieScreen(
                     Icon(
                         Icons.Default.ArrowBack,
                         contentDescription = "Retour",
-                        tint = AccentGreen,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(18.dp)
                             .clickable { close() }
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.search_title_activity), color = AccentGreen, fontSize = 12.sp)
+                    Text(
+                        text = stringResource(R.string.search_title_activity), 
+                        color = MaterialTheme.colorScheme.primary, 
+                        fontSize = 12.sp
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -110,16 +104,15 @@ fun ListMovieScreen(
                 ) {
                     Column {
                         Text(
-                            stringResource(R.string.list_title_activity),
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary
+                            text = stringResource(R.string.list_title_activity),
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontSize = 28.sp, // Overriding slightly for this screen
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         if (uiState is SearchState.Success) {
                             Text(
-                                "Page $currentPage/$maxPages",
-                                fontSize = 12.sp,
-                                color = TextMuted
+                                text = "Page $currentPage/$maxPages",
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
                     }
@@ -127,8 +120,8 @@ fun ListMovieScreen(
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(BgCard)
-                                .border(1.dp, Border, RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
                                 .clickable { listMoviesViewModel.sortExpanded.value = true }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -136,26 +129,36 @@ fun ListMovieScreen(
                             Icon(
                                 Icons.Default.Menu,
                                 contentDescription = null,
-                                tint = TextMuted,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(sortLabel.resId), color = TextPrimary, fontSize = 12.sp)
+                            Text(
+                                text = stringResource(sortLabel.resId), 
+                                color = MaterialTheme.colorScheme.onSurface, 
+                                fontSize = 12.sp
+                            )
                             Icon(
                                 Icons.Default.KeyboardArrowDown,
                                 contentDescription = null,
-                                tint = TextMuted,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(14.dp)
                             )
                         }
                         DropdownMenu(
                             expanded = sortExpanded,
                             onDismissRequest = { listMoviesViewModel.sortExpanded.value = false },
-                            containerColor = BgCard
+                            containerColor = MaterialTheme.colorScheme.surface
                         ) {
                             MovieSort.entries.forEach { sort ->
                                 DropdownMenuItem(
-                                    text = { Text(stringResource(sort.resId), color = TextPrimary, fontSize = 13.sp) },
+                                    text = { 
+                                        Text(
+                                            stringResource(sort.resId), 
+                                            color = MaterialTheme.colorScheme.onSurface, 
+                                            fontSize = 13.sp
+                                        ) 
+                                    },
                                     onClick = {
                                         listMoviesViewModel.sortLabel.value = sort
                                         listMoviesViewModel.sortExpanded.value = false
@@ -170,9 +173,11 @@ fun ListMovieScreen(
         bottomBar = {
             if (uiState is SearchState.Success && maxPages > 1) {
                 Surface(
-                    color = BgDeep,
+                    color = MaterialTheme.colorScheme.background,
                     tonalElevation = 8.dp,
-                    modifier = Modifier.fillMaxWidth().border(1.dp, Border)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(0.5.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Row(
                         modifier = Modifier
@@ -184,19 +189,29 @@ fun ListMovieScreen(
                         Button(
                             onClick = { listMoviesViewModel.previousPage() },
                             enabled = currentPage > 1,
-                            colors = ButtonDefaults.buttonColors(containerColor = BgCard, contentColor = TextPrimary),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface, 
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
                             Text(stringResource(R.string.list_title_previous))
                         }
 
-                        Text("Page $currentPage", color = TextPrimary, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = "Page $currentPage", 
+                            color = MaterialTheme.colorScheme.onBackground, 
+                            fontWeight = FontWeight.Bold
+                        )
 
                         Button(
                             onClick = { listMoviesViewModel.nextPage() },
                             enabled = currentPage < maxPages,
-                            colors = ButtonDefaults.buttonColors(containerColor = BgCard, contentColor = TextPrimary),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surface, 
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(stringResource(R.string.list_title_next))
@@ -212,7 +227,10 @@ fun ListMovieScreen(
                 val movies = (uiState as SearchState.Success<List<MovieItem>>).data
                 if (movies.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.list_no_result), color = TextMuted)
+                        Text(
+                            text = stringResource(R.string.list_no_result), 
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 } else {
                     LazyVerticalGrid(
@@ -242,7 +260,7 @@ fun ListMovieScreen(
                         .background(Color.Black.copy(alpha = 0.6f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = AccentGreen)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -254,8 +272,8 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(BgCard)
-            .border(1.dp, Border, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
             .clickable { onClick() }
     ) {
         Box(
@@ -283,13 +301,13 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
                 Icon(
                     Icons.Default.Star,
                     contentDescription = null,
-                    tint = StarYellow,
+                    tint = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier.size(10.dp)
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    "%.1f".format(movie.voteAverage),
-                    color = TextPrimary,
+                    text = "%.1f".format(movie.voteAverage),
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -299,7 +317,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
         Column(modifier = Modifier.padding(10.dp)) {
             Text(
                 text = movie.title,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
@@ -309,7 +327,7 @@ fun MovieCard(movie: MovieItem, onClick: () -> Unit) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = movie.releaseDate ?: "Date inconnue",
-                color = TextMuted,
+                style = MaterialTheme.typography.bodySmall,
                 fontSize = 11.sp
             )
         }

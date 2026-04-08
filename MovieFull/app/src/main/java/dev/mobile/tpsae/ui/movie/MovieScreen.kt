@@ -43,15 +43,6 @@ import dev.mobile.tpsae.ui.SearchState
 import dev.mobile.tpsae.R
 
 
-// ── Palette ──────────────────────────────────────────────────────────────────
-private val BgDeep = Color(0xFF0D1117)
-private val BgCard = Color(0xFF161B22)
-private val AccentGreen = Color(0xFF00C030)
-private val TextPrimary = Color(0xFFF0F6FC)
-private val TextMuted = Color(0xFF8B949E)
-private val Border = Color(0xFF30363D)
-private val StarYellow = Color(0xFFFFC107)
-
 @Composable
 fun Modifier.shimmerEffect(): Modifier {
     val transition = rememberInfiniteTransition(label = "shimmer")
@@ -116,7 +107,7 @@ fun MovieScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(BgDeep)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -177,7 +168,7 @@ fun MovieScreen(
                         .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, BgDeep)
+                                colors = listOf(Color.Transparent, MaterialTheme.colorScheme.background)
                             )
                         )
                 )
@@ -195,7 +186,7 @@ fun MovieScreen(
                     Icon(
                         Icons.Default.ArrowBack,
                         contentDescription = "Retour",
-                        tint = TextPrimary,
+                        tint = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -218,10 +209,10 @@ fun MovieScreen(
                             .width(90.dp)
                             .height(135.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(BgCard)
+                            .background(MaterialTheme.colorScheme.surface)
                             .border(
                                 2.dp,
-                                if (isLoading) Border else AccentGreen,
+                                if (isLoading) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                                 RoundedCornerShape(8.dp)
                             )
                     ) {
@@ -261,7 +252,7 @@ fun MovieScreen(
                                 text = movie?.title ?: "",
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = TextPrimary,
+                                color = MaterialTheme.colorScheme.onBackground,
                                 lineHeight = 26.sp
                             )
                             Spacer(Modifier.height(6.dp))
@@ -270,26 +261,25 @@ fun MovieScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Text(
-                                    movie?.releaseDate ?: "Inconnue",
-                                    color = TextMuted,
-                                    fontSize = 13.sp
+                                    text = movie?.releaseDate ?: "Inconnue",
+                                    style = MaterialTheme.typography.bodySmall
                                 )
                                 Box(
                                     modifier = Modifier
                                         .size(4.dp)
-                                        .background(Border, CircleShape)
+                                        .background(MaterialTheme.colorScheme.outline, CircleShape)
                                 )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         Icons.Default.Star,
                                         null,
-                                        tint = StarYellow,
+                                        tint = MaterialTheme.colorScheme.tertiary,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Spacer(Modifier.width(3.dp))
                                     Text(
                                         "%.1f".format(movie?.voteAverage ?: 0f),
-                                        color = TextPrimary,
+                                        color = MaterialTheme.colorScheme.onBackground,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
                                     )
@@ -312,11 +302,15 @@ fun MovieScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(BgCard)
-                                            .border(1.dp, Border, RoundedCornerShape(4.dp))
+                                            .background(MaterialTheme.colorScheme.surface)
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
                                             .padding(horizontal = 8.dp, vertical = 3.dp)
                                     ) {
-                                        Text(genre.name, color = TextMuted, fontSize = 10.sp)
+                                        Text(
+                                            text = genre.name, 
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontSize = 10.sp
+                                        )
                                     }
                                 }
                             }
@@ -340,14 +334,14 @@ fun MovieScreen(
                         text = "\"" + movie.tagline + "\"",
                         fontSize = 15.sp,
                         fontStyle = FontStyle.Italic,
-                        color = AccentGreen,
+                        color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
 
                 Spacer(Modifier.height(20.dp))
-                HorizontalDivider(color = Border)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
                 // 1. Synopsis
@@ -366,14 +360,15 @@ fun MovieScreen(
                 } else {
                     Text(
                         text = movie?.overview ?: "",
-                        color = TextMuted,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         lineHeight = 22.sp
                     )
                 }
 
                 Spacer(Modifier.height(24.dp))
-                HorizontalDivider(color = Border)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
                 // 2. Casting (LazyRow avec CastCard)
@@ -403,7 +398,7 @@ fun MovieScreen(
 
 
                 Spacer(Modifier.height(24.dp))
-                HorizontalDivider(color = Border)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
                 // 3. Studios (À la fin)
@@ -426,7 +421,7 @@ fun MovieScreen(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                HorizontalDivider(color = Border)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(20.dp))
 
                 // 4. Équipe principale (Vertical)
@@ -467,15 +462,13 @@ private fun SectionTitle(text: String) {
             modifier = Modifier
                 .width(3.dp)
                 .height(16.dp)
-                .background(AccentGreen, RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp))
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = text.uppercase(),
-            fontSize = 11.sp,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.Bold,
-            color = TextPrimary
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground
         )
     }
 }
@@ -497,7 +490,7 @@ private fun CompanieCard(company: ProductionCompany) {
         ) {
             if (company.logoPath != null) {
                 AsyncImage(
-                    model = "https://image.tmdb.org/t/p/w200${company.logoPath}",
+                    model = "https://image.tmdb.org/p/w200${company.logoPath}",
                     contentDescription = null,
                     modifier = Modifier.padding(6.dp)
                 )
@@ -505,13 +498,17 @@ private fun CompanieCard(company: ProductionCompany) {
                 Icon(
                     Icons.Default.Home,
                     null,
-                    tint = TextMuted,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
                 )
             }
         }
         Spacer(Modifier.width(12.dp))
-        Text(company.name, color = TextPrimary, fontSize = 14.sp)
+        Text(
+            text = company.name, 
+            color = MaterialTheme.colorScheme.onBackground, 
+            fontSize = 14.sp
+        )
     }
 }
 
@@ -521,8 +518,8 @@ private fun CrewCard(crew: CrewMember) {
         modifier = Modifier
             .width(180.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(BgCard)
-            .border(1.dp, Border, RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -531,12 +528,12 @@ private fun CrewCard(crew: CrewMember) {
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(AccentGreen.copy(alpha = 0.15f)),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
         ) {
             if (crew.profilePath != null) {
                 AsyncImage(
-                    model = "https://image.tmdb.org/t/p/w185${crew.profilePath}",
+                    model = "https://image.tmdb.org/p/w185${crew.profilePath}",
                     contentDescription = crew.name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
@@ -544,7 +541,7 @@ private fun CrewCard(crew: CrewMember) {
             } else {
                 Text(
                     text = crew.name.firstOrNull()?.toString() ?: "?",
-                    color = AccentGreen,
+                    color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -556,7 +553,7 @@ private fun CrewCard(crew: CrewMember) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = crew.name,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -564,7 +561,7 @@ private fun CrewCard(crew: CrewMember) {
             )
             Text(
                 text = crew.job,
-                color = TextMuted,
+                style = MaterialTheme.typography.bodySmall,
                 fontSize = 10.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -589,8 +586,8 @@ private fun CastCard(cast: CastMember) {
         modifier = Modifier
             .width(85.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(BgCard)
-            .border(1.dp, Border, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
             .padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -619,8 +616,8 @@ private fun CastCard(cast: CastMember) {
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            cast.name,
-            color = TextPrimary,
+            text = cast.name,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -630,8 +627,8 @@ private fun CastCard(cast: CastMember) {
             modifier = Modifier.padding(horizontal = 6.dp)
         )
         Text(
-            cast.character,
-            color = TextMuted,
+            text = cast.character,
+            style = MaterialTheme.typography.bodySmall,
             fontSize = 9.sp,
             textAlign = TextAlign.Center,
             maxLines = 1,
