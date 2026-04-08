@@ -47,7 +47,7 @@ fun ListMovieScreen(
     val sortLabel by listMoviesViewModel.sortLabel.collectAsStateWithLifecycle()
     val currentPage by listMoviesViewModel.currentPage.collectAsStateWithLifecycle()
     val maxPages by listMoviesViewModel.maxPages.collectAsStateWithLifecycle()
-    
+
     val context = LocalContext.current
 
     LaunchedEffect(search) {
@@ -91,8 +91,8 @@ fun ListMovieScreen(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = stringResource(R.string.search_title_activity), 
-                        color = MaterialTheme.colorScheme.primary, 
+                        text = stringResource(R.string.search_title_activity),
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 12.sp
                     )
                 }
@@ -121,7 +121,11 @@ fun ListMovieScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(MaterialTheme.colorScheme.surface)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(8.dp)
+                                )
                                 .clickable { listMoviesViewModel.sortExpanded.value = true }
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -134,8 +138,8 @@ fun ListMovieScreen(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = stringResource(sortLabel.resId), 
-                                color = MaterialTheme.colorScheme.onSurface, 
+                                text = stringResource(sortLabel.resId),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 12.sp
                             )
                             Icon(
@@ -152,12 +156,12 @@ fun ListMovieScreen(
                         ) {
                             MovieSort.entries.forEach { sort ->
                                 DropdownMenuItem(
-                                    text = { 
+                                    text = {
                                         Text(
-                                            stringResource(sort.resId), 
-                                            color = MaterialTheme.colorScheme.onSurface, 
+                                            stringResource(sort.resId),
+                                            color = MaterialTheme.colorScheme.onSurface,
                                             fontSize = 13.sp
-                                        ) 
+                                        )
                                     },
                                     onClick = {
                                         listMoviesViewModel.sortLabel.value = sort
@@ -165,57 +169,6 @@ fun ListMovieScreen(
                                     }
                                 )
                             }
-                        }
-                    }
-                }
-            }
-        },
-        bottomBar = {
-            if (uiState is SearchState.Success && maxPages > 1) {
-                Surface(
-                    color = MaterialTheme.colorScheme.background,
-                    tonalElevation = 8.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(0.5.dp, MaterialTheme.colorScheme.outline)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = { listMoviesViewModel.previousPage() },
-                            enabled = currentPage > 1,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surface, 
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
-                            Text(stringResource(R.string.list_title_previous))
-                        }
-
-                        Text(
-                            text = "Page $currentPage", 
-                            color = MaterialTheme.colorScheme.onBackground, 
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Button(
-                            onClick = { listMoviesViewModel.nextPage() },
-                            enabled = currentPage < maxPages,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.surface, 
-                                contentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(stringResource(R.string.list_title_next))
-                            Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
                         }
                     }
                 }
@@ -228,7 +181,7 @@ fun ListMovieScreen(
                 if (movies.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = stringResource(R.string.list_no_result), 
+                            text = stringResource(R.string.list_no_result),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -248,6 +201,56 @@ fun ListMovieScreen(
                                 )
                                 context.startActivity(intent)
                             })
+                        }
+                    }
+                }
+
+                if (maxPages > 1) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.background,
+                        tonalElevation = 8.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(0.5.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(
+                                onClick = { listMoviesViewModel.previousPage() },
+                                enabled = currentPage > 1,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Icon(Icons.Default.KeyboardArrowLeft, contentDescription = null)
+                                Text(stringResource(R.string.list_title_previous))
+                            }
+
+                            Text(
+                                text = "Page $currentPage",
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Button(
+                                onClick = { listMoviesViewModel.nextPage() },
+                                enabled = currentPage < maxPages,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surface,
+                                    contentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(stringResource(R.string.list_title_next))
+                                Icon(Icons.Default.KeyboardArrowRight, contentDescription = null)
+                            }
                         }
                     }
                 }
