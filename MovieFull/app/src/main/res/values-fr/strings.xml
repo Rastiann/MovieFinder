@@ -17,14 +17,13 @@
     <string name="list_title_activity">Résultats</string>
     <string name="list_no_result">Aucun film trouvé</string>
     <string name="list_description_activity">films trouvés</string>
-    <string-array name="sort_options">
-        <item>Popularité</item>
-        <item>Note</item>
-        <item>Date</item>
-        <item>Titre</item>
-    </string-array>
     <string name="list_title_previous">Précédent</string>
     <string name="list_title_next">Suivant</string>
+
+    <string name="sort_popularity">Popularité</string>
+    <string name="sort_rating">Note</string>
+    <string name="sort_date">Date</string>
+    <string name="sort_title">Titre</string>
 
     <!-- List Activity -->
     <string name="movie_synopsis">SYNOPSIS</string>

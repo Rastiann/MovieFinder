@@ -23,8 +23,9 @@ import kotlin.math.ceil
 
 class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
 
+
     var sortExpanded = MutableStateFlow(false)
-    var sortLabel = MutableStateFlow("Popularité")
+    var sortLabel = MutableStateFlow(MovieSort.POPULARITY)
 
     private val _currentPage = MutableStateFlow(1)
     val currentPage: StateFlow<Int> = _currentPage
@@ -38,9 +39,9 @@ class ListMoviesViewModel(val myRepository: MyRepository) : ViewModel() {
     val uiState: StateFlow<SearchState<List<MovieItem>>> = combine(_uiState, sortLabel) { state, sort ->
         if (state is SearchState.Success) {
             val sortedList = when (sort) {
-                "Note" -> state.data.sortedByDescending { it.voteAverage }
-                "Date" -> state.data.sortedByDescending { it.releaseDate ?: "" }
-                "Titre" -> state.data.sortedBy { it.title }
+                MovieSort.RATING -> state.data.sortedByDescending { it.voteAverage }
+                MovieSort.DATE -> state.data.sortedByDescending { it.releaseDate ?: "" }
+                MovieSort.TITLE -> state.data.sortedBy { it.title }
                 else -> state.data.sortedByDescending { it.popularity }
             }
             SearchState.Success(sortedList)

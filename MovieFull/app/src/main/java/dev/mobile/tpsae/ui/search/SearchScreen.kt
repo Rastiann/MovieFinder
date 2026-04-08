@@ -82,11 +82,10 @@ fun SearchScreen(
             .background(BgDeep)
     ) {
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(top = 56.dp, bottom = 32.dp),
+                .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // ── Header ──────────────────────────────────────────────────────

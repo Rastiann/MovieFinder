@@ -140,7 +140,7 @@ fun ListMovieScreen(
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text(sortLabel, color = TextPrimary, fontSize = 12.sp)
+                            Text(stringResource(sortLabel.resId), color = TextPrimary, fontSize = 12.sp)
                             Icon(
                                 Icons.Default.KeyboardArrowDown,
                                 contentDescription = null,
@@ -153,11 +153,11 @@ fun ListMovieScreen(
                             onDismissRequest = { listMoviesViewModel.sortExpanded.value = false },
                             containerColor = BgCard
                         ) {
-                            stringArrayResource(R.array.sort_options).forEach { opt ->
+                            MovieSort.entries.forEach { sort ->
                                 DropdownMenuItem(
-                                    text = { Text(opt, color = TextPrimary, fontSize = 13.sp) },
+                                    text = { Text(stringResource(sort.resId), color = TextPrimary, fontSize = 13.sp) },
                                     onClick = {
-                                        listMoviesViewModel.sortLabel.value = opt
+                                        listMoviesViewModel.sortLabel.value = sort
                                         listMoviesViewModel.sortExpanded.value = false
                                     }
                                 )

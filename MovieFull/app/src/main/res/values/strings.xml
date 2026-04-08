@@ -17,12 +17,12 @@
     <string name="list_title_activity">Results</string>
     <string name="list_no_result">No movies found</string>
     <string name="list_description_activity">movies found</string>
-    <string-array name="sort_options">
-        <item>Popularity</item>
-        <item>Rating</item>
-        <item>Date</item>
-        <item>Title</item>
-    </string-array>
+    <string name="sort_popularity">Popularity</string>
+    <string name="sort_rating">Rating</string>
+    <string name="sort_date">Date</string>
+    <string name="sort_title">Title</string>
+
+
     <string name="list_title_previous">Previous</string>
     <string name="list_title_next">Next</string>
 
