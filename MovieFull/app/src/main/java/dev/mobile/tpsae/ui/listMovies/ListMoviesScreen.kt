@@ -51,12 +51,14 @@ fun ListMovieScreen(
 
     val context = LocalContext.current
 
+    // Charge les films correspondant à la recherche une seule fois à la création de la page (uniquement quand on vient de searchActivity)
     LaunchedEffect(search) {
         if (search != null) {
             listMoviesViewModel.loadSearch(search)
         }
     }
 
+    // Pop up d'error si SearchState.Error
     if (uiState is SearchState.Error) {
         val message = (uiState as SearchState.Error).message
         AlertDialog(
@@ -70,6 +72,7 @@ fun ListMovieScreen(
             text = { Text(message) }
         )
     }
+
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -266,6 +269,7 @@ fun ListMovieScreen(
                 }
             }
 
+            // Le rond du Loading si SearchState.Loading
             if (uiState is SearchState.Loading) {
                 Box(
                     modifier = Modifier

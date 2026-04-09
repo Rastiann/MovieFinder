@@ -42,7 +42,7 @@ import dev.mobile.tpsae.data.model.ProductionCompany
 import dev.mobile.tpsae.ui.SearchState
 import dev.mobile.tpsae.R
 
-
+// Effet de chargement au démarrage de la page
 @Composable
 fun Modifier.shimmerEffect(): Modifier {
     val transition = rememberInfiniteTransition(label = "shimmer")
